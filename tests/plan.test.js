@@ -30,6 +30,12 @@ test('a sad last line does not celebrate', () => {
     [last('It works. No wonder it hurts.').pose, last('It works. No wonder it hurts.').emotion],
     ['tired', 'sad'],
   );
+  for (const line of ['The company failed.', 'Then the market crashed.', 'Nobody saw the problems.', 'It got worse.'])
+    assert.deepEqual(
+      [last(`It began well. ${line}`).pose, last(`It began well. ${line}`).emotion],
+      ['tired', 'sad'],
+      line,
+    );
   assert.equal(last('It was hard. Now you know.').pose, 'celebrate');
 });
 

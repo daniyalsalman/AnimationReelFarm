@@ -13,7 +13,7 @@ export { carryPictures, cuePictures, putPicture } from './pictures-in-scene.js';
 
 const POS = /\b(win|won|great|best|love|happy|finally|success|easy|better|works|free|grow|smart)\b/i,
   NEG =
-    /\b(fail|lost|never|worst|hard|tired|sleepy|sad|broke|crash|dead|wrong|problem|debt|ouch|alone|hurts?|pain|painful|dies?|died|loses?)\b/i,
+    /\b(fail(s|ed|ing|ure|ures)?|lost|never|worse|worst|hard|tired|sleepy|sad|broken?|crash(es|ed|ing)?|dead|wrong|problems?|debts?|ouch|alone|hurts?|pain|painful|dies?|died|dying|loses?|losing)\b/i,
   WOW = /\b(suddenly|secret|shock|wow|million|billion|huge|insane|crazy|actually|surprising|smashed|shattered)\b|!/i;
 const ANGRY = /\b(angry|furious|rage|outraged)\b/i;
 const PUSH = /\b(push(es|ed|ing)?|shove[sd]?|throw(s|ing)?|threw|knock(s|ed|ing)?)\b/i;
