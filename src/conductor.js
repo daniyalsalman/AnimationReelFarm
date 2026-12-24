@@ -4,6 +4,7 @@ import * as catalog from './modules/catalog/index.js';
 import { makeClips, openFilm, planShots, price, unmade } from './modules/clips/index.js';
 import { canDraw, draw, drawEndLine, drawOver, FPS, H, loadShapes, prepare, sceneAt, W } from './modules/draw/index.js';
 import { captionChanges, captionStyle } from './modules/draw/index.js';
+export { CAPTION_PRESETS } from './modules/draw/index.js';
 import { find } from './modules/find/index.js';
 import { draft, isSaved, keepDraft, opened, recent, saved, toggle } from './modules/keep/index.js';
 import { hasPicture, pathsOf, search, vocabulary } from './modules/pictures/index.js';

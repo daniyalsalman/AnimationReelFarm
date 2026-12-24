@@ -1,4 +1,4 @@
-// The four caption menus: in the player, in the cover, in the saved video and in a link.
+// The caption menus and the ready-made styles: in the player, in the cover, in the saved video and in a link.
 import fs from 'node:fs';
 import { expect, test as plain } from '@playwright/test';
 import { createServer } from 'vite';
@@ -32,12 +32,14 @@ test('each menu changes the paused frame at once, and turning captions off hides
     ['Size', 'Large'],
     ['Spoken word', 'Blue'],
     ['Background', 'Dark box'],
+    ['Word effect', 'Highlight'],
+    ['Letters', 'ALL CAPS'],
   ]) {
     await menu(page, name).selectOption(choice);
     await expect(page.locator('#cover')).toBeEnabled();
     seen.push(await frame(page));
   }
-  expect(new Set(seen).size).toBe(5);
+  expect(new Set(seen).size).toBe(7);
   await page.locator('#captions').uncheck();
   await expect(menu(page, 'Position')).toBeHidden();
   await page.locator('#captions').check();
@@ -48,6 +50,28 @@ test('each menu changes the paused frame at once, and turning captions off hides
   const cover = fs.readFileSync(await (await downloading).path());
   expect(cover.toString('base64') === seen.at(-1).split(',')[1]).toBe(true);
   expect(issues).toEqual([]);
+});
+
+test('one press on a ready-made style sets every menu, and a menu makes it your own again', async ({ page }) => {
+  await openExport(page);
+  const styles = page.getByRole('group', { name: 'Ready-made caption styles' });
+  const pressed = styles.locator('[aria-pressed="true"]');
+  await expect(pressed).toHaveText('Match the style');
+  const first = await frame(page);
+  const seen = [first];
+  for (const name of ['Bold yellow', 'Clean box', 'Big pop', 'Highlight', 'One word']) {
+    await styles.getByRole('button', { name, exact: true }).click();
+    await expect(pressed).toHaveText(name);
+    await expect(page.locator('#cover')).toBeEnabled();
+    seen.push(await frame(page));
+  }
+  expect(new Set(seen).size).toBe(6);
+  expect(await values(page)).toEqual(['top', 'large', 'style', 'none', 'single', 'capitals']);
+  await menu(page, 'Size').selectOption('Small');
+  await expect(pressed).toHaveCount(0);
+  await styles.getByRole('button', { name: 'Match the style', exact: true }).click();
+  await expect(page.locator('#cover')).toBeEnabled();
+  expect(await frame(page)).toBe(first);
 });
 
 test('a link shows the same captions, and one without choices follows the look', async ({ page, context }) => {
@@ -61,11 +85,12 @@ test('a link shows the same captions, and one without choices follows the look',
   const before = await copyLink();
   await menu(page, 'Position').selectOption('Bottom');
   await menu(page, 'Background').selectOption('Light box');
+  await menu(page, 'Letters').selectOption('ALL CAPS');
   await expect(button(page, 'Copy a link to this reel')).toBeVisible();
   const after = await copyLink();
   for (const [link, expected] of [
-    [after, ['bottom', 'normal', 'style', 'light']],
-    [before, ['top', 'normal', 'style', 'none']],
+    [after, ['bottom', 'normal', 'style', 'light', 'normal', 'capitals']],
+    [before, ['top', 'normal', 'style', 'none', 'normal', 'normal']],
   ]) {
     const friend = await context.newPage();
     await friend.goto(link);
@@ -121,18 +146,24 @@ plain.describe('drawing', () => {
       const out = [];
       for (const look of [...LOOKS, 'film']) {
         const clean = await draw(look, { captions: false });
-        for (const position of ['top', 'bottom']) {
-          const captions = { position, size: 'large', colour: 'pink', background: 'dark' };
+        for (const [position, effect, background] of [
+          ['top', 'grow', 'dark'],
+          ['top', 'marker', 'none'],
+          ['bottom', 'grow', 'dark'],
+          ['bottom', 'marker', 'none'],
+          ['bottom', 'single', 'light'],
+        ]) {
+          const captions = { position, size: 'large', colour: 'pink', background, effect, letters: 'capitals' };
           const words = await draw(look, { captions });
           const words2 = await draw(look, { captions, endLine: true });
-          out.push({ look, position, words: edges(clean, words), credit: edges(words, words2) });
+          out.push({ look, position, effect, words: edges(clean, words), credit: edges(words, words2) });
         }
       }
       return out;
     });
-    expect(rows).toHaveLength(16);
-    for (const { look, position, words, credit } of rows) {
-      const name = `${look} at the ${position}`;
+    expect(rows).toHaveLength(40);
+    for (const { look, position, effect, words, credit } of rows) {
+      const name = `${look}, ${effect} at the ${position}`;
       expect(words.left, name).toBeGreaterThanOrEqual(60);
       expect(words.right, name).toBeLessThanOrEqual(1020);
       if (position === 'top') {
@@ -159,7 +190,7 @@ plain.describe('drawing', () => {
     const same = await page.evaluate(async () => {
       const { makeBoard, saveReel, drawFrame } = await import('/src/conductor.js');
       const { board } = makeBoard('Coffee wakes you up.');
-      const captions = { position: 'bottom', size: 'small', colour: 'green', background: 'light' };
+      const captions = { position: 'bottom', size: 'small', colour: 'green', background: 'light', effect: 'grow' };
       await saveReel({ board, look: 'stickman', mood: 'none', captions });
       const pixels = async (draw) => {
         const ctx = new OffscreenCanvas(1080, 1920).getContext('2d', { willReadFrequently: true });

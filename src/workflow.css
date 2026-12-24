@@ -158,6 +158,29 @@ body[data-state='done'] #timeline {
 .tick:has(#captions:not(:checked)) + #caption-style {
   display: none;
 }
+#caption-presets {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+#caption-presets button {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-weight: 550;
+  font-size: 14px;
+  border-radius: 13px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+}
+#caption-presets button:hover {
+  background: var(--quieter);
+  border-color: var(--link);
+}
+#caption-presets button[aria-pressed='true'] {
+  background: var(--brand-quiet);
+  border-color: var(--link);
+}
 #caption-style label {
   display: block;
   margin: 0 0 6px;

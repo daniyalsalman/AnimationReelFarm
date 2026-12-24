@@ -72,7 +72,7 @@ function check({ v, t: script, l: look, s: swaps, m: mood, c: captions }) {
     whole(s[1], SLOTS) &&
     (name(s[2]) || (s[1] === 1 && s[2] === null));
   const choices = (c) =>
-    c?.constructor === Object && Object.keys(c).length <= 4 && Object.entries(c).flat().every(name);
+    c?.constructor === Object && Object.keys(c).length <= 6 && Object.entries(c).flat().every(name);
   const good =
     v === 1 &&
     typeof script === 'string' &&

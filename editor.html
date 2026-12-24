@@ -168,6 +168,7 @@
             <input id="captions" type="checkbox" role="switch" checked />
           </label>
           <div id="caption-style" role="group" aria-label="Caption style">
+            <div id="caption-presets" role="group" aria-label="Ready-made caption styles"></div>
             <div>
               <label for="caption-position">Position</label
               ><select id="caption-position">
@@ -200,6 +201,22 @@
                 <option value="none">None</option>
                 <option value="dark">Dark box</option>
                 <option value="light">Light box</option>
+              </select>
+            </div>
+            <div>
+              <label for="caption-effect">Word effect</label
+              ><select id="caption-effect">
+                <option value="normal">Small jump</option>
+                <option value="grow">Grow</option>
+                <option value="marker">Highlight</option>
+                <option value="single">One at a time</option>
+              </select>
+            </div>
+            <div>
+              <label for="caption-letters">Letters</label
+              ><select id="caption-letters">
+                <option value="normal">As written</option>
+                <option value="capitals">ALL CAPS</option>
               </select>
             </div>
           </div>

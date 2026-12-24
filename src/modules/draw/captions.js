@@ -77,12 +77,13 @@ function wrap(words, space, lastTry) {
   return [words.slice(0, best), words.slice(best)].map((list) => ({ words: list, width: width(list) }));
 }
 
-// In:  { words, local, measure }. local: seconds from the start of the scene. measure(text) => width
+// In:  { words, local, measure, grow, single }. local: seconds from the start of the scene. measure(text) => width.
+//      grow: how much bigger the spoken word gets. single: show nothing but that word
 // Out: { lines: [{ width, words: [{ text, width, start, rtl, hot, glued }] }], space, scale }, from left to right
-export function groupOf({ words, local, measure, space = measure(' ') * 1.2 }) {
-  const all = words.flatMap((w) => pieces(w, measure)).map((w) => ({ ...w, width: measure(w.text) }));
-  const hot = all.findIndex((w) => local < w.end);
-  const now = hot < 0 ? all.length - 1 : hot;
+export function groupOf({ words, local, measure, space = measure(' ') * 1.2, grow = 0, single }) {
+  const every = words.flatMap((w) => pieces(w, measure)).map((w) => ({ ...w, width: measure(w.text) }));
+  const spoken = every.find((w) => local < w.end) ?? every.at(-1);
+  const all = single ? [spoken] : every;
   const rtl = isRtl(all.find((w) => isRtl(w.text) !== undefined)?.text ?? '') ?? false;
   // Split long lines into smaller groups. Once another split would leave a word alone, shrink the type.
   const mostGroups = Math.max(1, Math.floor(all.length / 2));
@@ -94,24 +95,28 @@ export function groupOf({ words, local, measure, space = measure(' ') * 1.2 }) {
     );
     if (groups.every((lines) => lines.length <= 2)) break;
   }
-  const lines = groups.find((g) => g.some((l) => l.words.includes(all[now])));
+  const lines = groups.find((g) => g.some((l) => l.words.includes(spoken)));
   return {
     space,
-    scale: Math.min(1, WIDEST / Math.max(...lines.map((l) => l.width))),
+    scale: Math.min(1, WIDEST / Math.max(...lines.map((l) => room(l, grow)))),
     lines: lines.map((l) => ({
       ...l,
       words: inOrder(
-        l.words.map((w) => ({ ...w, hot: w === all[now] })),
+        l.words.map((w) => ({ ...w, hot: w === spoken })),
         rtl,
       ),
     })),
   };
 }
 
+// The width of a line while its widest word is the big one. The others are narrower, so nothing has to move.
+const room = (line, grow) => line.width + grow * Math.max(...line.words.map((w) => w.width));
+
 // choice: what the person chose for the captions. See caption-style.js. Without it they follow the look
-export function captions(ctx, S, style, words, local, choice) {
-  if (!words?.length) return;
+export function captions(ctx, S, style, said, local, choice) {
+  if (!said?.length) return;
   const how = dress(style, choice);
+  const words = how.capitals ? said.map((w) => ({ ...w, text: w.text.toUpperCase() })) : said;
   ctx.save();
   ctx.font = fontOf(style, how.size);
   ctx.textBaseline = 'alphabetic';
@@ -122,7 +127,9 @@ export function captions(ctx, S, style, words, local, choice) {
     words,
     local,
     measure,
-    space: measure(' ') * (S === 'pixel' ? 0.7 : 1.2),
+    space: measure(' ') * (S === 'pixel' ? 0.7 : 1.2) * (how.marker ? 1.4 : 1),
+    grow: how.grow,
+    single: how.single,
   });
   const size = how.size * scale;
   ctx.font = fontOf(style, size);
@@ -135,19 +142,21 @@ export function captions(ctx, S, style, words, local, choice) {
   if (how.box) {
     const top = rows[0] - Math.max(size * 0.74, above(ctx, lines[0])) - AROUND;
     const end = rows.at(-1) + Math.max(size * 0.22, below(ctx, lines.at(-1))) + AROUND;
-    const half = (Math.max(...lines.map((line) => line.width)) * scale) / 2 + AROUND;
+    const half = (Math.max(...lines.map((line) => room(line, how.grow))) * scale) / 2 + AROUND;
     ctx.fillStyle = how.box;
     ctx.beginPath();
     ctx.roundRect(540 - half, top, 2 * half, end - top, S === 'pixel' ? 0 : 28);
     ctx.fill();
   }
   lines.forEach((line, i) => {
-    let x = 540 - (line.width * scale) / 2;
+    const lit = line.words.find((word) => word.hot);
+    const extra = lit ? lit.width * (bigger(S, how, lit, local) - 1) : 0;
+    let x = 540 - ((line.width + extra) * scale) / 2;
     line.words.forEach((word, n) => {
       // Pieces of one word stand together, whichever of them comes first from the left.
       const together = word.glued || line.words[n - 1]?.glued;
       if (n && !(together && (word.rtl ? line.words[n - 1].glued : word.glued))) x += space * scale;
-      const width = word.width * scale;
+      const width = word.width * scale * (word.hot ? bigger(S, how, word, local) : 1);
       write(ctx, S, how, word, x + width / 2, rows[i], size, local);
       x += width;
     });
@@ -157,15 +166,30 @@ export function captions(ctx, S, style, words, local, choice) {
 const below = (ctx, line) => Math.max(...line.words.map((w) => ctx.measureText(w.text).actualBoundingBoxDescent));
 const above = (ctx, line) => Math.max(...line.words.map((w) => ctx.measureText(w.text).actualBoundingBoxAscent));
 
+// The size of the spoken word with the effect that lets it grow. Big pixels take one step instead of many.
+function bigger(S, how, word, local) {
+  const done = S === 'pixel' ? 1 : Math.min(1, Math.max(0, (local - word.start) / 0.12));
+  return 1 + how.grow * done;
+}
+
 function write(ctx, S, how, word, x, y, size, local) {
   // the spoken word jumps up a little
   const jump = Math.sin(Math.min(1, Math.max(0, (local - word.start) / 0.22)) * Math.PI);
-  const pop = word.hot && S !== 'pixel' ? 1 + 0.1 * jump : 1;
+  let pop = word.hot && S !== 'pixel' && !how.marker ? 1 + 0.1 * jump : 1;
+  if (word.hot && how.grow) pop = bigger(S, how, word, local);
   ctx.save();
   ctx.direction = word.rtl ? 'rtl' : 'ltr';
   ctx.translate(x, y - size * 0.3);
   ctx.scale(pop, pop);
-  if (how.outline) {
+  if (word.hot && how.marker) {
+    const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down, width } = ctx.measureText(word.text);
+    const top = size * 0.3 - Math.max(size * 0.78, up + 6);
+    const end = size * 0.3 + Math.max(size * 0.25, down + 6);
+    ctx.fillStyle = how.marker;
+    ctx.beginPath();
+    ctx.roundRect(-width / 2 - 16, top, width + 32, end - top, S === 'pixel' ? 0 : 16);
+    ctx.fill();
+  } else if (how.outline) {
     ctx.lineWidth = S === 'pixel' ? 22 : 20;
     ctx.strokeStyle = how.outline;
     ctx.strokeText(word.text, 0, size * 0.3);

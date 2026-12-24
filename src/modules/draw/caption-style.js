@@ -1,10 +1,12 @@
 // What a person can choose for the captions, and the colours that go with it. Plain data in and out.
-// A choice is { position, size, colour, background }. The first name of each list is how the look does it by itself.
+// A choice is { position, size, colour, background, effect, letters }. The first name of each list is how the look does it by itself.
 export const CAPTION_CHOICES = {
   position: ['top', 'bottom'],
   size: ['normal', 'small', 'large'],
   colour: ['style', 'yellow', 'green', 'blue', 'pink', 'orange'],
   background: ['none', 'dark', 'light'],
+  effect: ['normal', 'grow', 'marker', 'single'],
+  letters: ['normal', 'capitals'],
 };
 
 // Any part of a choice => the whole choice, or null when it holds something unknown.
@@ -20,10 +22,21 @@ export function captionChanges(choice) {
   return changes.length ? Object.fromEntries(changes) : undefined;
 }
 
+// Ready-made choices, for one press on a button.
+export const CAPTION_PRESETS = [
+  ['Match the style', {}],
+  ['Bold yellow', { size: 'large', colour: 'yellow', letters: 'capitals' }],
+  ['Clean box', { position: 'bottom', background: 'dark' }],
+  ['Big pop', { size: 'large', colour: 'green', effect: 'grow', letters: 'capitals' }],
+  ['Highlight', { colour: 'yellow', effect: 'marker' }],
+  ['One word', { size: 'large', effect: 'single', letters: 'capitals' }],
+].map(([label, part]) => ({ label, choice: captionStyle(part) }));
+
 const SIZES = { small: 0.78, normal: 1, large: 1.25 };
+const [DARK, LIGHT] = ['#16141C', '#FFFFFF'];
 const BOXES = {
-  dark: { fill: '#16141C', text: '#FFFFFF', spare: 'yellow' },
-  light: { fill: '#FFFFFF', text: '#1B1A21', spare: 'orange' },
+  dark: { fill: DARK, text: LIGHT, spare: 'yellow' },
+  light: { fill: LIGHT, text: '#1B1A21', spare: 'orange' },
 };
 // The first shade is for a dark surface, the second for a light one.
 const SHADES = {
@@ -48,8 +61,9 @@ export function contrast(a, b) {
 }
 
 // In:  the style of a look and a choice
-// Out: { size, text, hot, outline, box, dim, bottom }. outline and box are colours, or undefined. dim: words that
-//      are not spoken yet are faint
+// Out: { size, text, hot, outline, box, marker, dim, bottom, grow, single, capitals }. outline, box and marker are colours,
+//      or undefined. The marker stands behind the spoken word. dim: words that are not spoken yet are faint. grow: how
+//      much bigger the spoken word is, 0.2 for a fifth
 export function dress(style, choice = captionStyle()) {
   const box = BOXES[choice.background];
   const behind = box?.fill ?? (style.drawn ? style.bg : style.ink); // what the letters stand on, or their outline
@@ -58,6 +72,10 @@ export function dress(style, choice = captionStyle()) {
   let hot = style.capHot;
   if (choice.colour !== 'style') hot = shade(choice.colour);
   else if (box && contrast(hot, behind) < READABLE) hot = shade(box.spare);
+  // A marker is bright on any surface, like a real one, because the word on it brings its own contrast.
+  const bright = SHADES[choice.colour]?.[0] ?? style.capHot;
+  const marker = choice.effect === 'marker' ? bright : undefined;
+  if (marker) hot = contrast(DARK, marker) > contrast(LIGHT, marker) ? DARK : LIGHT;
   return {
     size: style.capSize * SIZES[choice.size],
     text: box?.text ?? style.cap,
@@ -65,7 +83,11 @@ export function dress(style, choice = captionStyle()) {
     // Drawn looks need no outline on their empty page. Lower down it keeps the ground and the shelf out of the words.
     outline: box || (style.drawn && !bottom) ? undefined : behind,
     box: box?.fill,
+    marker,
     dim: Boolean(style.drawn) && !box && !bottom,
     bottom,
+    grow: choice.effect === 'grow' ? 0.2 : 0,
+    single: choice.effect === 'single',
+    capitals: choice.letters === 'capitals',
   };
 }

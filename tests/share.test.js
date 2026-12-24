@@ -86,7 +86,7 @@ test('a link with the wrong shape gives nothing', async () => {
     { ...good, c: ['large'] },
     { ...good, c: { size: 2 } },
     { ...good, c: { size: '<b>' } },
-    { ...good, c: { a: 'b', c: 'd', e: 'f', g: 'h', i: 'j' } },
+    { ...good, c: { a: 'b', c: 'd', e: 'f', g: 'h', i: 'j', k: 'l', m: 'n' } },
     { ...good, s: 'x' },
     { ...good, s: [[0, 0]] },
     { ...good, s: [[-1, 0, 'cat']] },

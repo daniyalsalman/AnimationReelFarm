@@ -11,7 +11,7 @@ import { lerp, trace } from './pen.js';
 import { figure } from './figure.js';
 import { pixelBg, quantize } from './pixel.js';
 import { captions as drawCaptions, fontOf } from './captions.js';
-export { captionChanges, captionStyle } from './caption-style.js';
+export { CAPTION_PRESETS, captionChanges, captionStyle } from './caption-style.js';
 import { sceneAt } from './scene-at.js';
 import { sketchBg, sketchProp } from './sketch.js';
 import { mouthAt } from './speaking.js';
