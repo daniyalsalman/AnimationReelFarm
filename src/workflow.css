@@ -97,6 +97,28 @@ body[data-state='done'] #steps {
     padding: 22px;
     width: 100%;
   }
+  /* The reel itself, not a copy of it. A press still pauses it. It is on the left because the switches are on the right. */
+  body.reel-away[data-state='done'][data-current='export'] #pause {
+    position: fixed;
+    z-index: 10;
+    top: 68px;
+    left: 14px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  body.reel-away[data-state='done'][data-current='export'] .reelwrap {
+    height: var(--place);
+  }
+  body.reel-away[data-state='done'][data-current='export'] #reel {
+    height: var(--small-reel);
+    border-radius: 14px;
+    animation: none;
+  }
+  /* Whatever gets the focus stops below it. */
+  html:has(body.reel-away[data-state='done'][data-current='export']) {
+    --small-reel: clamp(160px, 27vh, 240px);
+    scroll-padding-top: calc(var(--small-reel) + 80px);
+  }
 }
 
 /* The preview and the full-size cover use the same frame. */
