@@ -5,6 +5,7 @@ import { octopus } from './octopus.js';
 import { OBJECTS } from './cast.js';
 import { finish, plain, skin } from './materials.js';
 import { back, clamp, easeOut, hash } from './maths.js';
+import { standee } from './standee.js';
 
 const COLORS = ['#FFC93C', '#FF6B6B', '#4ECDC4', '#7C5CFF', '#FF8FB1', '#5AB0FF'];
 
@@ -102,7 +103,10 @@ export function thing(stage, icon, lines, kind, slot) {
     const o =
       icon === 'octopus'
         ? octopus(kind)
-        : (OBJECTS[icon] && model(stage, OBJECTS[icon], 1, kind)) || (lines && cutout(icon, lines, kind));
+        : lines?.image
+          ? standee(lines, kind)
+          : (OBJECTS[icon] && model(stage, OBJECTS[icon], 1, kind)) || (lines && cutout(icon, lines, kind));
+    if (o) o.userData.half ??= reach(o);
     if (o) stage.scene.add(o);
     if (o) o.visible = false; // until its moment comes
     stage.icons.set(key, o);

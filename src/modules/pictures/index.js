@@ -1,6 +1,7 @@
 // Job: know every picture and find them by word.
 // Out: plain data only. Names, search words and outline paths.
 import pictures from './pictures.json';
+export { addOwnPicture, isOwnName, ownPicture, ownPictures } from './own.js';
 
 const STARTERS = ['bulb', 'rocket', 'heart', 'dog', 'tree', 'coin', 'clock', 'trophy'];
 const names = Object.keys(pictures);

@@ -122,15 +122,17 @@ All three voices share the model. The browser can reuse it in the same profile o
 
 For a recording, choose **Use my own audio** and select an MP3, WAV or M4A up to 50 MB and three minutes long. The editor estimates caption timing from pauses and word lengths. Read the script as written and pause briefly between sentences.
 
+To show your own photo or logo, make the video, open **Edit**, press **Change** or **Add a picture** in a scene and choose **Use your own picture**. JPG, PNG, WebP and SVG files up to 25 MB work in every look. The empty edges of a logo are cut off, and a border keeps it apart from the background. The picture is gone when you load the page again.
+
 Reels run up to three minutes at 1080 × 1920 and 30 frames per second. The editor tries MP4 first, then WebM. If you can't save either format, try desktop Chrome. We verified MP4 export in Chrome on Linux.
 
 Toy and Clay need WebGL 2. Try Paper if your device struggles with 3D. See [the speed tests](docs/speed.md) for timings on a laptop.
 
 ## What stays on your device?
 
-The app has no server of its own and no analytics. Your recording and your video stay on your device. The profiles and videos of creators come straight from Instagram, in its own player.
+The app has no server of its own and no analytics. Your recording, your own pictures and your video stay on your device. The profiles and videos of creators come straight from Instagram, in its own player.
 
-**A remix link contains your script.** Anyone with it can read the words, see your look and picture changes and edit a copy. Links also keep your music setting, including **No music**. Older links use **Match the style**. Links leave out the voice choice and recording. Send the saved video if you want someone else to hear your narration. A `localhost` link only works on your computer while the app is running.
+**A remix link contains your script.** Anyone with it can read the words, see your look and picture changes and edit a copy. Links also keep your music setting, including **No music**. Older links use **Match the style**. Links leave out the voice choice and recording. They also leave out your own pictures, and show one of ours for that word instead. Send the saved video if you want someone else to hear your narration. A `localhost` link only works on your computer while the app is running.
 
 ### Services you can connect
 
