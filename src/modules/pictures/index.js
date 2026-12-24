@@ -13,10 +13,15 @@ export const pathsOf = (name) => pictures[name].d;
 
 export const hasPicture = (name) => Object.hasOwn(pictures, name);
 
+// Names have dashes, and people type spaces: "ice cream" finds ice-cream.
+const dashed = (text) => text.trim().toLowerCase().replace(/\s+/g, '-');
+
 export function search({ text, limit = 16 }) {
-  const q = text.trim().toLowerCase();
+  const q = dashed(text);
   if (!q) return STARTERS;
   const starts = names.filter((n) => n.startsWith(q));
-  const contains = names.filter((n) => !n.startsWith(q) && (n.includes(q) || vocabulary[n].includes(q)));
+  const contains = names.filter(
+    (n) => !n.startsWith(q) && (n.includes(q) || vocabulary[n].some((tag) => dashed(tag) === q)),
+  );
   return [...starts, ...contains].slice(0, limit);
 }

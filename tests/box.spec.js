@@ -270,6 +270,21 @@ test('Get more voices explains Voicebox and copies the command', async ({ page, 
   await expect(button(page, 'Get more voices')).toBeFocused();
 });
 
+test('a picture is found by the name that the page shows, also with a space in it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'The dog runs. A cat sleeps.');
+  await make(page);
+  const first = page.locator('#scenes li').first();
+  await button(first, 'Change the dog picture').click();
+  for (const name of ['ice cream', 'credit card', 'utility trailer']) {
+    await page.getByLabel('Search pictures').fill(name);
+    await expect(page.locator('.hits button').first()).toBeVisible();
+  }
+  await page.getByLabel('Search pictures').fill('Ice Cream ');
+  await button(page, 'ice cream').click();
+  await expect(button(first, 'Change the ice cream picture')).toBeVisible();
+});
+
 test('undo goes back one real change when a picture is chosen twice before it has loaded', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, 'The dog runs. A cat sleeps.');
