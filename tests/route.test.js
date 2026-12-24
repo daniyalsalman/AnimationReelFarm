@@ -12,13 +12,25 @@ const plan = (recipe, words, change) => {
 };
 
 test('an idea is one sentence that nobody finished, and everything else is a script', () => {
-  for (const words of ['cats', 'why cats purr', 'Why do cats purr?', '  the moon landing\n', 'Dr Who and the Daleks'])
+  for (const words of [
+    'cats',
+    'why cats purr',
+    'Why do cats purr?',
+    '  the moon landing\n',
+    'Dr Who and the Daleks',
+    'पानी क्यों ज़रूरी है',
+    'پانی کیوں ضروری ہے؟',
+  ])
     assert.ok(isIdea({ words }), words);
   for (const words of [
     'The dog ran home.',
     'Why? Because.',
     'One line\nAnother line',
     '猫为什么叫。',
+    'पानी जीवन है।',
+    'पानी जीवन है। हमें इसे बचाना चाहिए',
+    'پانی زندگی ہے۔',
+    'پانی کیوں ضروری ہے؟ یہ زندگی ہے',
     'It is “over.”',
     '',
   ])
