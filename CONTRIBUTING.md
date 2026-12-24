@@ -15,6 +15,8 @@ npm ci
 npm run dev
 ```
 
+On Windows, run `npm ci --ignore-scripts` instead of `npm ci`. One package has an install step that Windows can't run, and the app doesn't need it.
+
 Leave **No voice, music only** selected while drawing. Try **Use my own audio** with a short recording to check when the character starts speaking. Choose **No music** to hear the voice and picture effects on their own.
 
 ### Give the look a name and draw it

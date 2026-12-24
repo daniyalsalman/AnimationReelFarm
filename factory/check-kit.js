@@ -30,7 +30,7 @@ export function checkKit(dir) {
       if (entry.isSymbolicLink()) wrong.push(`${entry.name} is a link to another place`);
       return entry.isFile();
     })
-    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)));
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
   for (const name of ['README.md', 'RECIPE.md', 'kit.json']) if (!has(name)) wrong.push(`${name} is missing`);
   if (!has('kit.json')) return wrong;
 

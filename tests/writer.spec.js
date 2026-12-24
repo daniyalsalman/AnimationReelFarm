@@ -114,7 +114,8 @@ test('with another AI chat: copy the request, paste the answer, and no outside a
   await page.getByText('Use another AI chat').click();
   await press(page, 'Copy the request');
   await expect(page.locator('#copy')).toHaveText('Copied. Now paste it into a chat');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(requestText({ topic: 'Why do cats purr?' }));
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll('\r\n', '\n')).toBe(requestText({ topic: 'Why do cats purr?' })); // Windows adds the \r
   await byHand(page);
   await made(page); // the video goes on by itself
   await expect(page.locator('#scenes li')).toHaveCount(2);
