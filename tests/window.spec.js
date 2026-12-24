@@ -76,7 +76,7 @@ test('a new tab gets the whole page instead of the window', async ({ page, conte
 
 test('layout: the window fits every screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, '/');
+  await open(page, '/browse.html?show=creators');
   await card(page, 'Clayrified').click();
   await expect(dialog(page).locator('.plays button').first()).toBeVisible();
   for (const width of [320, 390, 768, 1280]) {

@@ -274,14 +274,14 @@ test('the list of creators has its own search, categories and order, and the add
   const options = page.getByRole('group', { name: 'Category' });
   const search = page.getByRole('searchbox', { name: 'Search creators' });
   const order = page.getByLabel('Sort by');
-  await expect(cards).toHaveCount(50);
-  await expect(cards.first()).toContainText('8bitScience');
-  await expect(page.locator('#sub')).toHaveText('50 creators');
+  await expect(cards).toHaveCount(79);
+  await expect(cards.first()).toContainText('Frames of Quran');
+  await expect(page.locator('#sub')).toHaveText('79 creators');
 
   await options.getByRole('button', { name: 'Pixel art' }).click();
   await expect(options.getByRole('button', { name: 'Pixel art' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(cards).toHaveCount(4);
-  await expect(page.locator('#sub')).toHaveText('4 of 50 creators');
+  await expect(cards).toHaveCount(5);
+  await expect(page.locator('#sub')).toHaveText('5 of 79 creators');
   await search.fill('8bit');
   await expect(cards).toHaveCount(1);
   await cards.locator('.under').click();
@@ -298,7 +298,7 @@ test('the list of creators has its own search, categories and order, and the add
   await search.fill('zzzz');
   await expect(page.locator('#none')).toContainText('No creators found');
   await page.getByRole('button', { name: 'Show all creators' }).click();
-  await expect(cards).toHaveCount(50);
+  await expect(cards).toHaveCount(79);
   await order.selectOption('Most followers');
   await expect(cards.first()).toContainText('Zack D. Films');
   await order.selectOption('Name');
