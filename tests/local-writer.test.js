@@ -138,6 +138,7 @@ test('the page hears a short code when it fails, and other websites hear nothing
   const known = await askServer(t, fails(Object.assign(new Error('x'), { code: 'NO_ROOM' })));
   assert.deepEqual(known.lines, [{ error: 'NO_ROOM' }]);
   assert.deepEqual((await askServer(t, fails(new Error('secret')))).lines, [{ error: 'WRITER_FAILED' }]);
-  assert.equal((await askServer(t, ready, '{"text":" "}')).status, 400);
+  for (const body of ['{"text":" "}', '{}', '5', 'null', 'not JSON'])
+    assert.equal((await askServer(t, ready, body)).status, 400, body);
   assert.equal((await askServer(t, ready, undefined, { origin: 'https://example.com' })).status, 403);
 });
