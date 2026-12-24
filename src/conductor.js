@@ -126,6 +126,7 @@ export function readDraft(value) {
 // With start, the link opens the editor instead of playing the reel.
 export function makeLink({ script, look, board, mood, start }) {
   const own = makeBoard(script).board;
+  if (mood === 'own') mood = 'auto'; // their own track stays on their device
   const swaps = board.scenes.flatMap((scene, i) => {
     const original = own.scenes[i];
     if (original?.line !== scene.line) return []; // a recording can hold more lines than the link opens
@@ -135,8 +136,7 @@ export function makeLink({ script, look, board, mood, start }) {
     if (original.props.length > scene.props.length) changes.push([i, 1, null]);
     return changes;
   });
-  const music = mood === 'own' ? 'auto' : mood; // their own track stays on their device
-  return toLink({ script: script.slice(0, LONGEST_IN_LINK), look, swaps, mood: music, start });
+  return toLink({ script: script.slice(0, LONGEST_IN_LINK), look, swaps, mood, start });
 }
 const LONGEST_IN_LINK = 12_000; // letters. A reel uses 4,000 at most
 
