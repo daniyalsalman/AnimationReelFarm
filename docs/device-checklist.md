@@ -20,7 +20,7 @@ Open a new tab. Rotate the phone or resize the window. Nothing should scroll sid
 
 - Swap a picture, add a second one, then use **Undo** and **Redo** on that scene. A change in another scene should stay in place.
 - Drag the slider to pause on a frame, then press the arrow keys. Each press should move one frame. Download **Cover image** and check that the 1080 × 1920 PNG matches the paused frame. Try a frame with captions and one without.
-- Under **Show captions in the video**, press each ready-made style and play a few seconds. The words should stay readable and inside the frame. Then choose **Bottom**, **Large**, a colour and a box. The paused frame should change at once. Save the video and check that it looks the same and that the closing credit is at the top. Open a copied link in a new tab. It should show the same captions.
+- Under **Show captions in the video**, press each ready-made style and play a few seconds. On a phone the styles are one row to swipe, and **Customize** opens the menus. The words should stay readable and inside the frame. Then choose **Bottom**, **Large**, a colour and a box. The paused frame should change at once. Save the video and check that it looks the same and that the closing credit is at the top. Open a copied link in a new tab. It should show the same captions.
 - Turn off **Show captions in the video**. Save the video and **Captions**. Open the SRT alongside the video in a player that supports subtitles. Check that each line follows the scene changes and that toggling the player’s subtitles hides all captions.
 - When the voice is ready, save **Voice only**. Check the pauses against the video. The WAV should contain no music or effects.
 

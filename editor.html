@@ -169,55 +169,61 @@
           </label>
           <div id="caption-style" role="group" aria-label="Caption style">
             <div id="caption-presets" role="group" aria-label="Ready-made caption styles"></div>
-            <div>
-              <label for="caption-position">Position</label
-              ><select id="caption-position">
-                <option value="top">Top</option>
-                <option value="bottom">Bottom</option>
-              </select>
-            </div>
-            <div>
-              <label for="caption-size">Size</label
-              ><select id="caption-size">
-                <option value="normal">Normal</option>
-                <option value="small">Small</option>
-                <option value="large">Large</option>
-              </select>
-            </div>
-            <div>
-              <label for="caption-colour">Spoken word</label
-              ><select id="caption-colour">
-                <option value="style">Match the style</option>
-                <option value="yellow">Yellow</option>
-                <option value="green">Green</option>
-                <option value="blue">Blue</option>
-                <option value="pink">Pink</option>
-                <option value="orange">Orange</option>
-              </select>
-            </div>
-            <div>
-              <label for="caption-background">Background</label
-              ><select id="caption-background">
-                <option value="none">None</option>
-                <option value="dark">Dark box</option>
-                <option value="light">Light box</option>
-              </select>
-            </div>
-            <div>
-              <label for="caption-effect">Word effect</label
-              ><select id="caption-effect">
-                <option value="normal">Small jump</option>
-                <option value="grow">Grow</option>
-                <option value="marker">Highlight</option>
-                <option value="single">One at a time</option>
-              </select>
-            </div>
-            <div>
-              <label for="caption-letters">Letters</label
-              ><select id="caption-letters">
-                <option value="normal">As written</option>
-                <option value="capitals">ALL CAPS</option>
-              </select>
+            <button id="caption-more" type="button" aria-expanded="false" aria-controls="caption-menus">
+              Customize
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"></path></svg>
+            </button>
+            <div id="caption-menus">
+              <div>
+                <label for="caption-position">Position</label
+                ><select id="caption-position">
+                  <option value="top">Top</option>
+                  <option value="bottom">Bottom</option>
+                </select>
+              </div>
+              <div>
+                <label for="caption-size">Size</label
+                ><select id="caption-size">
+                  <option value="normal">Normal</option>
+                  <option value="small">Small</option>
+                  <option value="large">Large</option>
+                </select>
+              </div>
+              <div>
+                <label for="caption-colour">Spoken word</label
+                ><select id="caption-colour">
+                  <option value="style">Match the style</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="green">Green</option>
+                  <option value="blue">Blue</option>
+                  <option value="pink">Pink</option>
+                  <option value="orange">Orange</option>
+                </select>
+              </div>
+              <div>
+                <label for="caption-background">Background</label
+                ><select id="caption-background">
+                  <option value="none">None</option>
+                  <option value="dark">Dark box</option>
+                  <option value="light">Light box</option>
+                </select>
+              </div>
+              <div>
+                <label for="caption-effect">Word effect</label
+                ><select id="caption-effect">
+                  <option value="normal">Small jump</option>
+                  <option value="grow">Grow</option>
+                  <option value="marker">Highlight</option>
+                  <option value="single">One at a time</option>
+                </select>
+              </div>
+              <div>
+                <label for="caption-letters">Letters</label
+                ><select id="caption-letters">
+                  <option value="normal">As written</option>
+                  <option value="capitals">ALL CAPS</option>
+                </select>
+              </div>
             </div>
           </div>
           <p id="save-hint">Keep this tab open while your video saves as MP4 or WebM.</p>

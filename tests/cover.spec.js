@@ -56,7 +56,11 @@ test('layout: all export controls fit on phones and desktops', async ({ page }) 
   for (const width of [320, 390, 768, 821, 1366]) {
     await page.setViewportSize({ width, height: 768 });
     const outside = await page.evaluate(() =>
-      [...document.querySelectorAll('#timeline > *, #export-info :is(button, select), #captions, #save')]
+      [
+        ...document.querySelectorAll(
+          '#timeline > *, #caption-presets, #export-info :is(button:not(#caption-presets *), select), #captions, #save',
+        ),
+      ]
         .filter((el) => {
           const { left, right, width } = el.getBoundingClientRect();
           return width && (left < -1 || right > innerWidth + 1);

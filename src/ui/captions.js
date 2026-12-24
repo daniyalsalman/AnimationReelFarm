@@ -11,6 +11,8 @@ export function startCaptions() {
     element('button', { onclick: () => (set(choice), tell?.()) }, label),
   );
   $('#caption-presets').append(...buttons);
+  const more = $('#caption-more'); // only a phone shows it. A wide screen has room for the menus
+  more.onclick = () => more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') === 'false'));
   const read = () => Object.fromEntries(PARTS.map((part) => [part, menu(part).value]));
   function set(choice) {
     for (const part of PARTS) menu(part).value = choice[part];

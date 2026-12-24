@@ -74,6 +74,27 @@ test('one press on a ready-made style sets every menu, and a menu makes it your 
   expect(await frame(page)).toBe(first);
 });
 
+test('layout: a phone gets one row of styles, and the menus open on request', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openExport(page);
+  const styles = page.getByRole('group', { name: 'Ready-made caption styles' });
+  const more = button(page, 'Customize');
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu(page, 'Size')).toBeHidden();
+  const tops = await styles.locator('button').evaluateAll((all) => all.map((el) => el.offsetTop));
+  expect(new Set(tops).size).toBe(1);
+  await button(page, 'One word').click(); // the last one, which the row has to bring into view
+  await expect(button(page, 'One word')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await more.press('Enter');
+  await expect(menu(page, 'Size')).toHaveValue('large');
+  await more.click();
+  await expect(menu(page, 'Size')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(menu(page, 'Size')).toBeVisible();
+  await expect(more).toBeHidden();
+});
+
 test('a link shows the same captions, and one without choices follows the look', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openExport(page);
