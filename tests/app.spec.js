@@ -130,12 +130,12 @@ test('text from a script is never run as HTML', async ({ page }) => {
   await expect(page.locator('#scenes img')).toHaveCount(0);
 });
 
-test('all six looks can be picked', async ({ page }) => {
+test('all seven looks can be picked', async ({ page }) => {
   await page.goto(board());
   await useVoice(page, '');
   await idea(page).fill(SHORT);
   await page.getByRole('button', { name: 'Create video' }).click();
-  for (const look of ['Claymation', 'Paper cutouts', 'Cartoons', 'Stickman', 'Pixel art', 'Toy worlds']) {
+  for (const look of ['Claymation', 'Paper cutouts', 'Cartoons', 'Stickman', 'Chalkboard', 'Pixel art', 'Toy worlds']) {
     await page.locator('#swap').getByRole('button', { name: look }).click();
     await expect(page.locator('#swap').getByRole('button', { name: look })).toHaveAttribute('aria-pressed', 'true');
   }

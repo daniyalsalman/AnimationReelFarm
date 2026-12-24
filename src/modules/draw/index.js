@@ -1,9 +1,10 @@
-// Job: draw one frame of a timed storyboard in one of six looks.
+// Job: draw one frame of a timed storyboard in one of seven looks.
 // In:  a canvas context, the storyboard, the look, the time in seconds
 // Out: pixels on that canvas. The same input always gives the same frame.
 import { colourOf } from './colours.js';
 import { prepare as preparePaper, paperBg, paperProp, paperActor } from './paper.js';
 import { cartoonBg, cartoonActor } from './cartoon.js';
+import { chalkActor, chalkLayer, chalkPlace, toBoard, wipeFor, COLOURS as CHALKS } from './chalk.js';
 import { back, clamp, easeOut, hash } from './maths.js';
 import { ageOf, frameOf, sideOf, spotsOf } from './spots.js';
 import { lerp, trace } from './pen.js';
@@ -20,6 +21,7 @@ export const W = 1080,
   FPS = 30,
   GROUND = 1430;
 
+// drawn: pictures draw themselves line by line, and captions have no outline. pen: the colour of those lines.
 export const STYLES = {
   toy: { label: 'Toy', font: 'Gabarito', capSize: 88, step: 30, ink: '#1B1238', cap: '#FFFFFF', capHot: '#FFD84D' },
   film: {
@@ -38,12 +40,28 @@ export const STYLES = {
     capSize: 92,
     step: 30,
     boil: 7,
+    drawn: true,
     bg: '#FCF8ED',
     ink: '#191919',
+    pen: '#191919',
     accent: '#CF3032',
     prop: ['#191919'],
     cap: '#191919',
     capHot: '#CF3032',
+  },
+  chalk: {
+    label: 'Chalkboard',
+    font: 'Patrick Hand',
+    capSize: 92,
+    step: 30,
+    boil: 4,
+    drawn: true,
+    bg: '#28483C',
+    ink: '#28483C',
+    pen: '#F4F1E6',
+    prop: CHALKS,
+    cap: '#F4F1E6',
+    capHot: '#FBE07A',
   },
   paper: {
     label: 'Paper cutout',
@@ -157,10 +175,10 @@ function prop(ctx, S, p, t, boil, idx) {
     rot = 0,
     reveal = 1;
   const k = clamp(p.age / 0.55);
-  if (S === 'stickman' || p.motion === 'draw') reveal = easeOut(p.age / 0.8);
+  if (st.drawn || p.motion === 'draw') reveal = easeOut(p.age / 0.8);
   if (p.motion === 'drop') y -= (1 - back(k)) * 380;
   else if (p.motion === 'slide') x += Math.sign(x - 540) * (1 - easeOut(k)) * 600;
-  else if (S !== 'stickman' && p.motion !== 'draw') sc *= Math.max(0.001, back(k));
+  else if (!st.drawn && p.motion !== 'draw') sc *= Math.max(0.001, back(k));
   if (p.motion === 'float') y += Math.sin(t * 2 + idx) * 18;
   else if (p.motion === 'shake') rot = Math.sin(t * 22) * 0.07;
   else if (p.motion === 'grow') sc *= 1 + 0.12 * easeOut(p.age / 3);
@@ -173,8 +191,10 @@ function prop(ctx, S, p, t, boil, idx) {
   };
   const all = lines.map((l) => ({ ...l, m: l.pts.map(map) }));
   ctx.lineCap = ctx.lineJoin = 'round';
-  if (S === 'stickman') {
-    sketchProp(ctx, p.icon, lines, sc, x, y, rot, boil, clamp((p.age - 0.45) / 0.4));
+  if (st.drawn) {
+    const colours = S === 'chalk' ? CHALKS : undefined;
+    if (S === 'chalk') wipeFor(ctx, all);
+    sketchProp(ctx, p.icon, lines, sc, x, y, rot, boil, clamp((p.age - 0.45) / 0.4), colours);
     const total = lines.reduce((a, l) => a + l.len, 0);
     let left = total * reveal;
     for (const [i, l] of all.entries()) {
@@ -183,7 +203,7 @@ function prop(ctx, S, p, t, boil, idx) {
       left -= l.len;
       trace(ctx, l.m.slice(0, n), 2, boil + i * 5);
       ctx.lineWidth = 12;
-      ctx.strokeStyle = st.ink;
+      ctx.strokeStyle = st.pen;
       if (n === 1) {
         ctx.lineTo(l.m[0][0] + 0.1, l.m[0][1]);
       }
@@ -228,6 +248,7 @@ function setting(ctx, S, sc, t, seed) {
   if (S === 'paper') return paperBg(ctx, name, t, props);
   if (S === 'cartoon') return cartoonBg(ctx, name, t, props);
   if (S === 'stickman') return sketchBg(ctx, name, seed, GROUND, props);
+  if (S === 'chalk') return chalkPlace(ctx, name, seed, GROUND, props);
   pixelBg(ctx, name, t, GROUND, STYLES.pixel, props);
 }
 
@@ -257,7 +278,9 @@ function picture(ctx, board, S, tRaw, i, small) {
     c = lowX;
     c.setTransform(1 / st.cell, 0, 0, 1 / st.cell, 0, 0);
   }
+  if (S === 'chalk') c = chalkLayer();
   // a slow camera move, a different one for each scene. The back moves less than the front.
+  // On the chalkboard everything is on one flat board, so it moves as one.
   const go = clamp(local / sc.dur);
   const [zoom, pan] = [
     [1 + 0.07 * go, 0],
@@ -265,13 +288,13 @@ function picture(ctx, board, S, tRaw, i, small) {
     [1.06, 26 - 52 * go],
     [1.03 + 0.07 * go, -20 + 40 * go],
   ][i % 4];
-  const lens = (amount) => {
-    c.translate(540 + pan * amount, 1000);
-    c.scale(1 + (zoom - 1) * amount, 1 + (zoom - 1) * amount);
-    c.translate(-540, -1000);
+  const lens = (amount, on = c) => {
+    on.translate(540 + pan * amount, 1000);
+    on.scale(1 + (zoom - 1) * amount, 1 + (zoom - 1) * amount);
+    on.translate(-540, -1000);
   };
   c.save();
-  lens(0.6);
+  lens(S === 'chalk' ? 1 : 0.6);
   setting(c, S, sc, t, boil);
   c.restore();
   c.save();
@@ -320,7 +343,7 @@ function picture(ctx, board, S, tRaw, i, small) {
     } else if (S === 'cartoon') {
       cartoonActor(c, a, { from, to, ground: GROUND, t, local, was, talk });
     } else {
-      figure(c, S, st, {
+      const actor = {
         x,
         ground: GROUND,
         pose: moving ? 'walk' : a.pose,
@@ -332,11 +355,14 @@ function picture(ctx, board, S, tRaw, i, small) {
         talk,
         t,
         boil,
-      });
+      };
+      if (S === 'chalk') chalkActor(c, actor);
+      else figure(c, S, st, actor);
     }
     c.restore();
   }
   c.restore();
+  if (S === 'chalk') toBoard(ctx, (on) => lens(1, on));
   if (S === 'pixel') {
     quantize(lowX);
     ctx.save();
@@ -390,6 +416,7 @@ export function drawEndLine(ctx, S) {
   const st = STYLES[S];
   const text = 'Made free with AnimationReelFarm';
   const font = (size) => fontOf(st, size);
+  const y = S === 'chalk' ? 1590 : 1500; // the floor of the chalkboard would run through it higher up
   ctx.save();
   ctx.font = font(40);
   ctx.font = font(Math.min(40, Math.floor((40 * 880) / ctx.measureText(text).width))); // the pixel font is wide
@@ -398,10 +425,10 @@ export function drawEndLine(ctx, S) {
   // The hill in a pencil sketch sometimes runs right through this line.
   ctx.lineJoin = 'round';
   ctx.lineWidth = 12;
-  ctx.strokeStyle = S === 'stickman' ? st.bg : st.ink;
-  ctx.strokeText(text, 540, 1500);
+  ctx.strokeStyle = st.drawn ? st.bg : st.ink;
+  ctx.strokeText(text, 540, y);
   ctx.fillStyle = st.cap;
-  ctx.fillText(text, 540, 1500);
+  ctx.fillText(text, 540, y);
   ctx.restore();
 }
 

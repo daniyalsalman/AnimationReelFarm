@@ -216,7 +216,15 @@ export async function makeFilm(shots, { key, onProgress, signal }) {
 }
 
 // ---------- sound and saving ----------
-const TURN = { toy: 'slide', clay: 'slide', paper: 'tear', cartoon: 'slide', stickman: 'strip', pixel: 'hop' };
+const TURN = {
+  toy: 'slide',
+  clay: 'slide',
+  paper: 'tear',
+  cartoon: 'slide',
+  stickman: 'strip',
+  chalk: 'strip',
+  pixel: 'hop',
+};
 const ENTER = { pop: 'pop', drop: 'drop', float: 'rise' };
 const effectsOf = (board, look) =>
   look === 'film'

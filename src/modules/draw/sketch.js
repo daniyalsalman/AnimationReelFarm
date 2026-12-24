@@ -123,11 +123,11 @@ export function sketchBg(ctx, name, seed, ground, props) {
   );
 }
 
-// Colours a picture in with pencil hatching. k: 0 to 1, from top to bottom.
-export function sketchProp(ctx, icon, lines, scale, x, y, turn, seed, k) {
+// Colours a picture in with pencil or chalk hatching. k: 0 to 1, from top to bottom.
+export function sketchProp(ctx, icon, lines, scale, x, y, turn, seed, k, colours = COLORS) {
   if (k <= 0) return;
-  const color = colourOf(icon, COLORS[(icon.length + icon.charCodeAt(0)) % COLORS.length]);
-  const fills = once(`${icon}/${seed}`, () =>
+  const color = colourOf(icon, colours[(icon.length + icon.charCodeAt(0)) % colours.length]);
+  const fills = once(`${icon}/${seed}/${color}`, () =>
     lines
       .filter((l) => l.len > 5 && l.pts.length > 3)
       .map((l) =>

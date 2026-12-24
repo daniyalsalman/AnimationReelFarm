@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
 
-const FLAT = ['stickman', 'pixel', 'cartoon', 'paper'];
+const FLAT = ['stickman', 'chalk', 'pixel', 'cartoon', 'paper'];
 const LOOKS = [...FLAT, 'toy', 'clay'];
 let server;
 test.describe.configure({ mode: 'default' });

@@ -98,7 +98,7 @@ For a video you can caption in another editor, switch off **Show captions in the
 
 **Voice only** saves a 48 kHz WAV with the pauses from your video. It leaves out the music and sound effects. The button appears when a voice or recording is ready.
 
-## Six looks
+## Seven looks
 
 These are smaller MP4 copies of reels we made with the built-in voices. [Get the exact scripts and fact sources](docs/reels/README.md) to make your own versions.
 
@@ -110,6 +110,7 @@ These are smaller MP4 copies of reels we made with the built-in voices. [Get the
 | Cartoon  | [Why do cats knock things off tables?](docs/reels/cartoon.mp4)    | Emma   |
 | Stickman | [Why does thunder come after lightning?](docs/reels/stickman.mp4) | Fenrir |
 | Pixel    | [What if the moon vanished tonight?](docs/reels/pixel.mp4)        | Emma   |
+| Chalk    | [Why is the sky blue?](docs/reels/chalk.mp4)                      | Bella  |
 
 ## Your audio and video
 

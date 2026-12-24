@@ -1,4 +1,4 @@
-# Scripts for the six reels
+# Scripts for the seven reels
 
 Open a video, then copy the paragraph below it into **Your script**. Pick the listed look and voice to follow the example. You can also try the same words with your own recording.
 
@@ -49,5 +49,15 @@ The [National Weather Service](https://www.weather.gov/safety/lightning-science-
 What if the moon vanished tonight? No more moonlight on the sea. But would the tides disappear too? The sun also pulls on our oceans. Its pull on the tides is weaker than the moon's. So even without the moon, the sea would still rise and fall.
 
 [NASA](https://science.nasa.gov/moon/top-moon-questions/) explains where moonlight comes from. [NOAA](https://www.noaa.gov/jetstream/ocean/tides) explains the Sun's contribution to ocean tides.
+
+## Chalk with Bella
+
+[Watch the sky reel](chalk.mp4)
+
+Why is the sky blue? Sunlight looks white. But it hides every color of the rainbow. It travels in waves, like the ocean. The blue waves are short, and tiny bits of air scatter them everywhere. So the whole sky glows blue. At sunset, it crosses much more air. The blue is scattered away, and the red reaches you.
+
+[NASA Space Place](https://spaceplace.nasa.gov/blue-sky/en/) explains why blue light is scattered more than the other colors, and why the sky turns red at sunset.
+
+Pick any style on the board first. **Chalkboard** is one of the buttons under the finished reel.
 
 [Back to AnimationReelFarm](../../README.md)

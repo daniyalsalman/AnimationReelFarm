@@ -163,7 +163,7 @@ SOFTWARE.
 gl-transitions 3.8.0
 https://github.com/gl-transitions/gl-transitions
 The moves between scenes, used without changes: WhipPan, CrossZoom, StopMotion, PaperTear, ComicPanels,
-SketchDissolve and Pixelize. Authors, as named in the files: gre (Gaetan Renaudeau) and rectalogic.
+SketchDissolve, BrushWipe and Pixelize. Authors, as named in the files: gre (Gaetan Renaudeau) and rectalogic.
 ==============================================================================
 
 MIT License
@@ -195,7 +195,7 @@ the transition is covered by this MIT license.
 ==============================================================================
 Rough.js 4.6.6
 https://github.com/rough-stuff/rough
-Hand-drawn lines in the Stickman look. It includes hachure-fill, path-data-parser, points-on-curve and
+Hand-drawn lines in the Stickman and Chalkboard looks. It includes hachure-fill, path-data-parser, points-on-curve and
 points-on-path by the same author, under the same license.
 ==============================================================================
 

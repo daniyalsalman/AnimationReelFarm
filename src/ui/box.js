@@ -9,6 +9,7 @@ const NAMES = {
   paper: 'Paper cutouts',
   cartoon: 'Cartoons',
   stickman: 'Stickman',
+  chalk: 'Chalkboard',
   pixel: 'Pixel art',
 };
 export const LOOKS = Object.keys(NAMES)

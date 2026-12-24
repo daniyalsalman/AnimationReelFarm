@@ -1,4 +1,4 @@
-// The figure of the Stickman and Pixel looks: nine poses, five faces and a mouth that speaks.
+// The figure of the Stickman, Chalkboard and Pixel looks: nine poses, five faces and a mouth that speaks.
 import { clamp } from './maths.js';
 import { lerp, limb, trace } from './pen.js';
 
@@ -78,12 +78,18 @@ function skeleton(x, ground, pose) {
   };
 }
 
-// look: 'stickman' | 'pixel'. from: the pose before, and k: 0 to 1, how far the new one is. talk: how open the mouth is.
-export function figure(ctx, look, style, { x, ground, pose, from, k, emotion, side, up, talk, t, boil }) {
-  const joints = skeleton(x, ground, mix(poseAt(from, t, side, up), poseAt(pose, t, side, up), k));
-  const face = { emotion, talk, side: side || 1, blink: t % 3.1 < 0.12 };
+// Where the joints are and how the face looks. The Chalkboard character stands on the same bones.
+// from: the pose before, and k: 0 to 1, how far the new one is. talk: how open the mouth is.
+export const body = ({ x, ground, pose, from, k, emotion, side, up, talk, t }) => ({
+  joints: skeleton(x, ground, mix(poseAt(from, t, side, up), poseAt(pose, t, side, up), k)),
+  face: { emotion, talk, side: side || 1, blink: t % 3.1 < 0.12 },
+});
+
+// look: 'stickman' | 'pixel'
+export function figure(ctx, look, style, actor) {
+  const { joints, face } = body(actor);
   if (look === 'pixel') sprite(ctx, style, joints, face);
-  else sketch(ctx, style, joints, face, t, boil);
+  else sketch(ctx, style, joints, face, actor.t, actor.boil);
 }
 
 function sketch(ctx, style, k, face, t, boil) {
@@ -128,7 +134,7 @@ function sketch(ctx, style, k, face, t, boil) {
   drawnFace(ctx, k, face, style.ink);
 }
 
-function drawnFace(ctx, { head, r }, { emotion, talk, side, blink }, ink) {
+export function drawnFace(ctx, { head, r }, { emotion, talk, side, blink }, ink) {
   const x = head[0] + r * 0.1 * side;
   const eyes = head[1] - r * 0.08;
   const e = r * 0.1;

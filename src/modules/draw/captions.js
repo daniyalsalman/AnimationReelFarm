@@ -146,7 +146,7 @@ function write(ctx, S, style, word, x, y, size, local) {
   ctx.direction = word.rtl ? 'rtl' : 'ltr';
   ctx.translate(x, y - size * 0.3);
   ctx.scale(pop, pop);
-  if (S !== 'stickman') {
+  if (!style.drawn) {
     ctx.lineWidth = S === 'pixel' ? 22 : 20;
     ctx.strokeStyle = style.ink;
     ctx.strokeText(word.text, 0, size * 0.3);

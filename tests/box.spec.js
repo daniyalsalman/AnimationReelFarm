@@ -52,6 +52,7 @@ test('screen 3 uses the exact words', async ({ page }) => {
     'Paper cutouts',
     'Cartoons',
     'Stickman',
+    'Chalkboard',
     'Pixel art',
   ]);
   await expect(page.getByLabel('Show "Made free with AnimationReelFarm" at the end')).toBeChecked();

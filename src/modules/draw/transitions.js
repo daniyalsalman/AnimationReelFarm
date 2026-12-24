@@ -1,5 +1,6 @@
 // Moves from one scene to the next. The effects come from gl-transitions (MIT), unchanged.
 // We only add the few lines of WebGL that run them on two pictures.
+import BrushWipe from 'gl-transitions/transitions/BrushWipe.glsl?raw';
 import ComicPanels from 'gl-transitions/transitions/ComicPanels.glsl?raw';
 import CrossZoom from 'gl-transitions/transitions/CrossZoom.glsl?raw';
 import PaperTear from 'gl-transitions/transitions/PaperTear.glsl?raw';
@@ -14,9 +15,10 @@ const EFFECTS = {
   paper: [PaperTear],
   cartoon: [WhipPan, ComicPanels],
   stickman: [SketchDissolve],
+  chalk: [BrushWipe], // an eraser
   pixel: [Pixelize],
 };
-export const LENGTH = { toy: 0.4, clay: 0.6, paper: 0.6, cartoon: 0.45, stickman: 0.55, pixel: 0.5 };
+export const LENGTH = { toy: 0.4, clay: 0.6, paper: 0.6, cartoon: 0.45, stickman: 0.55, chalk: 0.7, pixel: 0.5 };
 
 let gl;
 const programs = new Map();
