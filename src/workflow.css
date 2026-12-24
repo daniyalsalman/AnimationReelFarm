@@ -149,6 +149,20 @@ body[data-state='done'] #timeline {
   color: var(--text);
   font-size: 15px;
 }
+#caption-style {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+.tick:has(#captions:not(:checked)) + #caption-style {
+  display: none;
+}
+#caption-style label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
 #export-info h3 {
   margin: 20px 0 10px;
   font-size: 17px;

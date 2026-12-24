@@ -1,8 +1,12 @@
 // The words on the picture. Up to five at a time on at most two lines, and the spoken one is lit.
 // Languages that run from right to left do so here too.
+import { dress } from './caption-style.js';
+
 const WIDEST = 800; // points of 1080. With the outline and the little jump this stays between 60 and 960
 const MOST_WORDS = 5;
 const TOP = 380;
+const BOTTOM = 1580; // under the feet of the characters
+const AROUND = 34; // from the words to the edge of their box
 // Our caption fonts know Latin letters only. For the rest, the first one of these that the computer has.
 const OTHERS =
   '"Noto Sans Arabic", "Geeza Pro", "Noto Sans Devanagari", "Kohinoor Devanagari", "Segoe UI", "Nirmala UI", system-ui, sans-serif';
@@ -104,10 +108,12 @@ export function groupOf({ words, local, measure, space = measure(' ') * 1.2 }) {
   };
 }
 
-export function captions(ctx, S, style, words, local) {
+// choice: what the person chose for the captions. See caption-style.js. Without it they follow the look
+export function captions(ctx, S, style, words, local, choice) {
   if (!words?.length) return;
+  const how = dress(style, choice);
   ctx.save();
-  ctx.font = fontOf(style, style.capSize);
+  ctx.font = fontOf(style, how.size);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
@@ -118,18 +124,31 @@ export function captions(ctx, S, style, words, local) {
     measure,
     space: measure(' ') * (S === 'pixel' ? 0.7 : 1.2),
   });
-  const size = style.capSize * scale;
+  const size = how.size * scale;
   ctx.font = fontOf(style, size);
-  let y = TOP;
-  lines.forEach((line, i) => {
+  // Bigger letters at the top grow upwards, so that two lines stay clear of the pictures.
+  let y = how.bottom ? BOTTOM : TOP - Math.max(0, how.size - style.capSize) * 1.14;
+  const rows = lines.map((line, i) => {
     if (i) y += Math.max(size * 1.14, below(ctx, lines[i - 1]) + above(ctx, line) + 14);
+    return y;
+  });
+  if (how.box) {
+    const top = rows[0] - Math.max(size * 0.74, above(ctx, lines[0])) - AROUND;
+    const end = rows.at(-1) + Math.max(size * 0.22, below(ctx, lines.at(-1))) + AROUND;
+    const half = (Math.max(...lines.map((line) => line.width)) * scale) / 2 + AROUND;
+    ctx.fillStyle = how.box;
+    ctx.beginPath();
+    ctx.roundRect(540 - half, top, 2 * half, end - top, S === 'pixel' ? 0 : 28);
+    ctx.fill();
+  }
+  lines.forEach((line, i) => {
     let x = 540 - (line.width * scale) / 2;
     line.words.forEach((word, n) => {
       // Pieces of one word stand together, whichever of them comes first from the left.
       const together = word.glued || line.words[n - 1]?.glued;
       if (n && !(together && (word.rtl ? line.words[n - 1].glued : word.glued))) x += space * scale;
       const width = word.width * scale;
-      write(ctx, S, style, word, x + width / 2, y, size, local);
+      write(ctx, S, how, word, x + width / 2, rows[i], size, local);
       x += width;
     });
   });
@@ -138,7 +157,7 @@ export function captions(ctx, S, style, words, local) {
 const below = (ctx, line) => Math.max(...line.words.map((w) => ctx.measureText(w.text).actualBoundingBoxDescent));
 const above = (ctx, line) => Math.max(...line.words.map((w) => ctx.measureText(w.text).actualBoundingBoxAscent));
 
-function write(ctx, S, style, word, x, y, size, local) {
+function write(ctx, S, how, word, x, y, size, local) {
   // the spoken word jumps up a little
   const jump = Math.sin(Math.min(1, Math.max(0, (local - word.start) / 0.22)) * Math.PI);
   const pop = word.hot && S !== 'pixel' ? 1 + 0.1 * jump : 1;
@@ -146,12 +165,12 @@ function write(ctx, S, style, word, x, y, size, local) {
   ctx.direction = word.rtl ? 'rtl' : 'ltr';
   ctx.translate(x, y - size * 0.3);
   ctx.scale(pop, pop);
-  if (!style.drawn) {
+  if (how.outline) {
     ctx.lineWidth = S === 'pixel' ? 22 : 20;
-    ctx.strokeStyle = style.ink;
+    ctx.strokeStyle = how.outline;
     ctx.strokeText(word.text, 0, size * 0.3);
-  } else if (local < word.start - 0.05) ctx.globalAlpha = 0.35;
-  ctx.fillStyle = word.hot ? style.capHot : style.cap;
+  } else if (how.dim && local < word.start - 0.05) ctx.globalAlpha = 0.35;
+  ctx.fillStyle = word.hot ? how.hot : how.text;
   ctx.fillText(word.text, 0, size * 0.3);
   ctx.restore();
 }

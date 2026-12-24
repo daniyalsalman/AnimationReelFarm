@@ -1,6 +1,7 @@
 // Starts the page. Each part of it is a file in src/ui/, and all of them work through conductor.js.
 import { startAiVideo } from './ui/ai-video.js';
 import { startAsk } from './ui/ask.js';
+import { startCaptions } from './ui/captions.js';
 import { startGuide } from './ui/guide.js';
 import { startMusic } from './ui/music.js';
 import { LOOKS, startBox } from './ui/box.js';
@@ -31,7 +32,7 @@ const voice = startVoice({ script: () => box.script, onChange: box.refresh });
 const music = startMusic({ look: () => box.look ?? LOOKS[0].id });
 const writer = startWriter({ box, voice, music, onReady: create }); // before anything waits, because it empties the address bar after OpenRouter
 const video = startAiVideo({ box, style: () => style, onReady: create });
-const result = startResult({ box, voice, video, music, writer });
+const result = startResult({ box, voice, video, music, captions: startCaptions(), writer });
 ask = startAsk({ box, voice, music, writer });
 let style; // a promise of the style that is being copied
 const source = startSource({ box, front, onStyle: (coming) => ask.follow((style = coming)) });

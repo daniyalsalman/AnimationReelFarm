@@ -12,7 +12,7 @@ const READY = 'Your reel is ready.';
 const MUTED = 'Click or tap for sound.';
 const A_WHILE = 60_000; // milliseconds before the page says that the voice is slow
 
-export function startResult({ box, voice, video, music, writer }) {
+export function startResult({ box, voice, video, music, captions, writer }) {
   let job = new AbortController(); // everything that belongs to the reel being made. Leaving the reel cancels it
   let board;
   let look;
@@ -40,7 +40,7 @@ export function startResult({ box, voice, video, music, writer }) {
     film,
     mood: music.mood,
     endLine: $('#endline').checked,
-    captions: $('#captions').checked,
+    captions: captions.chosen,
   });
   const timeline = startTimeline({ player, what, busy: () => saving.busy, pause, scenes });
   const saving = startSaving({
@@ -255,13 +255,13 @@ export function startResult({ box, voice, video, music, writer }) {
     await sound();
   }
   $('#endline').addEventListener('change', changed);
-  $('#captions').addEventListener('change', changed);
+  captions.onChange(changed);
 
   // A finished file and the link belong to the reel as it was, so both are made again.
   function changed() {
     timeline.refresh();
     saving.forget();
-    if (!film) updateLink({ script: box.script, look, board: box.draft(board), mood: music.mood });
+    if (!film) updateLink({ ...what(), script: box.script, board: box.draft(board) });
   }
 
   // ---------- leaving ----------
@@ -292,7 +292,7 @@ export function startResult({ box, voice, video, music, writer }) {
       const shared = await reel.openLink(hash);
       if (!shared) return false;
       music.restore(shared.mood);
-      $('#captions').checked = true;
+      captions.restore(shared.captions);
       begin();
       box.setScript(shared.script);
       ({ board, look } = shared);

@@ -11,6 +11,7 @@ import { lerp, trace } from './pen.js';
 import { figure } from './figure.js';
 import { pixelBg, quantize } from './pixel.js';
 import { captions as drawCaptions, fontOf } from './captions.js';
+export { captionChanges, captionStyle } from './caption-style.js';
 import { sceneAt } from './scene-at.js';
 import { sketchBg, sketchProp } from './sketch.js';
 import { mouthAt } from './speaking.js';
@@ -403,20 +404,25 @@ export async function prepare(board, looks = []) {
   lastFrame.key = null;
 }
 
+// captions: false for none, true for those of the look, or what the person chose for them. See caption-style.js
+const choiceOf = (captions) => (captions === true ? undefined : captions);
+
 // Draws a frame of an AI clip, optionally with the storyboard's captions.
 export function drawOver(ctx, board, picture, t, { captions = true } = {}) {
   if (picture) ctx.drawImage(picture, 0, 0, W, H);
   if (!captions) return;
   const scene = board.scenes[sceneAt(board, t)];
-  drawCaptions(ctx, 'film', STYLES.film, scene.words, t - scene.start);
+  drawCaptions(ctx, 'film', STYLES.film, scene.words, t - scene.start, choiceOf(captions));
 }
 
 // One quiet line under the picture. The conductor draws it over the last moments of a reel, in any look.
-export function drawEndLine(ctx, S) {
+// Captions at the bottom need that place, so then it goes to the top.
+export function drawEndLine(ctx, S, captions) {
   const st = STYLES[S];
   const text = 'Made free with AnimationReelFarm';
   const font = (size) => fontOf(st, size);
-  const y = S === 'chalk' ? 1590 : 1500; // the floor of the chalkboard would run through it higher up
+  const low = S === 'chalk' ? 1590 : 1500; // the floor of the chalkboard would run through it higher up
+  const y = captions?.position === 'bottom' ? 380 : low;
   ctx.save();
   ctx.font = font(40);
   ctx.font = font(Math.min(40, Math.floor((40 * 880) / ctx.measureText(text).width))); // the pixel font is wide
@@ -456,5 +462,5 @@ export function draw(ctx, board, S, t, { small = false, captions = true } = {}) 
     ctx.drawImage(nextFrame, 0, 0, W, H);
     transition(ctx, lastFrame.canvas, nextFrame, S, i, clamp(k));
   }
-  if (!small && captions) drawCaptions(ctx, S, STYLES[S], scene.words, t - scene.start);
+  if (!small && captions) drawCaptions(ctx, S, STYLES[S], scene.words, t - scene.start, choiceOf(captions));
 }

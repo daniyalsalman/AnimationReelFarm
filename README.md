@@ -94,6 +94,8 @@ When the video is ready, **Watch** it, **Edit** a picture or turn off the closin
 
 In **Export**, drag the slider under your reel to pause on a frame. The arrow keys move it one frame at a time, and Page Up and Page Down move it one second. Select **Cover image** to save that frame as a 1080 × 1920 PNG.
 
+Under **Show captions in the video** you choose how the captions look: at the top or the bottom, small, normal or large, the colour of the spoken word, and a dark or light box behind them. A link to your reel keeps these choices.
+
 For a video you can caption in another editor, switch off **Show captions in the video** before you save. **Captions** downloads an editable SRT file with the same base name as your video. Wait for any narration to finish so the timing matches.
 
 **Voice only** saves a 48 kHz WAV with the pauses from your video. It leaves out the music and sound effects. The button appears when a voice or recording is ready.

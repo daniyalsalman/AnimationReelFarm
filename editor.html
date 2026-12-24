@@ -167,6 +167,42 @@
             <span>Show captions in the video</span>
             <input id="captions" type="checkbox" role="switch" checked />
           </label>
+          <div id="caption-style" role="group" aria-label="Caption style">
+            <div>
+              <label for="caption-position">Position</label
+              ><select id="caption-position">
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+              </select>
+            </div>
+            <div>
+              <label for="caption-size">Size</label
+              ><select id="caption-size">
+                <option value="normal">Normal</option>
+                <option value="small">Small</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div>
+              <label for="caption-colour">Spoken word</label
+              ><select id="caption-colour">
+                <option value="style">Match the style</option>
+                <option value="yellow">Yellow</option>
+                <option value="green">Green</option>
+                <option value="blue">Blue</option>
+                <option value="pink">Pink</option>
+                <option value="orange">Orange</option>
+              </select>
+            </div>
+            <div>
+              <label for="caption-background">Background</label
+              ><select id="caption-background">
+                <option value="none">None</option>
+                <option value="dark">Dark box</option>
+                <option value="light">Light box</option>
+              </select>
+            </div>
+          </div>
           <p id="save-hint">Keep this tab open while your video saves as MP4 or WebM.</p>
           <h3>Download separately</h3>
           <div id="downloads">
