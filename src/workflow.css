@@ -193,6 +193,7 @@ body[data-state='done'] #timeline {
     margin-inline: -22px;
     padding: 2px 22px;
     overflow-x: auto;
+    scroll-padding-inline: 22px;
     scrollbar-width: none;
   }
   #caption-presets button {

@@ -86,6 +86,17 @@ test('layout: a phone gets one row of styles, and the menus open on request', as
   await button(page, 'One word').click(); // the last one, which the row has to bring into view
   await expect(button(page, 'One word')).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // With the keyboard, each style comes into view as a whole.
+  const cut = () =>
+    page.evaluate(() => {
+      const { left, right } = document.activeElement.getBoundingClientRect();
+      return left < 16 || right > 374;
+    });
+  for (const name of ['Highlight', 'Big pop', 'Clean box', 'Bold yellow', 'Match the style']) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(button(page, name)).toBeFocused();
+    expect(await cut(), name).toBe(false);
+  }
   await more.press('Enter');
   await expect(menu(page, 'Size')).toHaveValue('large');
   await more.click();

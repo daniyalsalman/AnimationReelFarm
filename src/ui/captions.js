@@ -10,7 +10,13 @@ export function startCaptions() {
   const buttons = CAPTION_PRESETS.map(({ label, choice }) =>
     element('button', { onclick: () => (set(choice), tell?.()) }, label),
   );
-  $('#caption-presets').append(...buttons);
+  const row = $('#caption-presets');
+  row.append(...buttons);
+  // On a phone the row can cut a button off. Not while a finger is still on it, or the press would miss.
+  const show = ({ target }) =>
+    target.matches('button') && target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  row.addEventListener('click', show);
+  row.addEventListener('focusin', (event) => event.target.matches(':focus-visible') && show(event));
   const more = $('#caption-more'); // only a phone shows it. A wide screen has room for the menus
   more.onclick = () => more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') === 'false'));
   const read = () => Object.fromEntries(PARTS.map((part) => [part, menu(part).value]));
