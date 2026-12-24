@@ -5,9 +5,11 @@ import modelLibrary from './model-library.js?url&no-inline';
 import { mouthOf } from './mouth.js';
 import { connectPatiently } from './patience.js';
 import { downloadProgress } from './progress.js';
+import { hasSound, rememberSilent } from './silent-chip.js';
 
 let engine;
 let current;
+let trusted; // false until the graphics chip has made a sound. The processor always does.
 let listener = () => {}; // the last caller, so that someone who starts again during the download still sees it move
 const here = (path) => new URL(`headtts/${path}`, document.baseURI).href; // filled by scripts/copy-voice.mjs
 const LINE_LIMIT = 180_000; // Give a slow processor the same three minutes as startup.
@@ -22,6 +24,7 @@ function discard(tts) {
 }
 
 async function start(fast) {
+  trusted = !fast;
   const tts = new HeadTTS({
     // The library tries WebGPU whenever the browser has it, even on a computer with no chip for it. It then downloads
     // a voice that cannot start, and after that the right one. So it only hears about WebGPU when that will work.
@@ -54,6 +57,23 @@ async function start(fast) {
 // Returns a function that reads one line.
 export async function open({ voice, fast, onProgress, signal }) {
   listener = onProgress;
+  let tts = await ready({ voice, fast, signal });
+  return async (text) => {
+    const clip = await read(tts, text);
+    signal?.throwIfAborted(); // whoever started again decides about the chip
+    if (trusted) return clip;
+    if (hasSound(clip.audio)) {
+      trusted = true;
+      return clip;
+    }
+    discard(tts);
+    tts = await ready({ voice, fast: false, signal });
+    const again = await read(tts, text);
+    if (hasSound(again.audio)) rememberSilent(); // so it was the chip and not the line
+    return again;
+  };
+}
+async function ready({ voice, fast, signal }) {
   engine ??= start(fast).catch((error) => {
     engine = undefined; // so the next press tries again
     throw error;
@@ -64,21 +84,21 @@ export async function open({ voice, fast, onProgress, signal }) {
     await tts.setup({ voice, language: 'en-us', speed: 1.05, audioEncoding: 'wav' });
     current = voice;
   }
-  return async (text) => {
-    if (!tts.ww) throw new Error('Voice worker stopped');
-    const timer = setTimeout(() => discard(tts), LINE_LIMIT);
-    let messages;
-    try {
-      messages = await tts.synthesize({ input: text });
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!tts.ww) throw new Error('Voice worker stopped');
-    const parts = messages.filter((m) => m.type === 'audio').map((m) => m.data);
-    if (!parts.length)
-      throw new Error(messages.find((m) => m.type === 'error')?.data?.error ?? 'The voice said nothing');
-    return join(parts);
-  };
+  return tts;
+}
+async function read(tts, text) {
+  if (!tts.ww) throw new Error('Voice worker stopped');
+  const timer = setTimeout(() => discard(tts), LINE_LIMIT);
+  let messages;
+  try {
+    messages = await tts.synthesize({ input: text });
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!tts.ww) throw new Error('Voice worker stopped');
+  const parts = messages.filter((m) => m.type === 'audio').map((m) => m.data);
+  if (!parts.length) throw new Error(messages.find((m) => m.type === 'error')?.data?.error ?? 'The voice said nothing');
+  return join(parts);
 }
 function join(parts) {
   const rate = parts[0].audio.sampleRate;

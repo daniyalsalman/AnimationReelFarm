@@ -38,7 +38,7 @@ Pressing **Create video** with a built-in voice starts the download if the model
 | WebGPU with `shader-f16`       |                      86 MB |
 | CPU using WebAssembly          |                     178 MB |
 
-If WebGPU fails during startup, the browser can switch to the CPU and download the 178 MB model as well. On our connection the CPU model alone took about six and a half minutes to download.
+If WebGPU fails during startup, the browser can switch to the CPU and download the 178 MB model as well. The same happens when the graphics chip starts the voice but returns only silence, as an AMD Radeon chip (gcn-5) in a Windows laptop did for us. The app remembers that until the browser is updated, and then tries the chip again. On our connection the CPU model alone took about six and a half minutes to download.
 
 Switching from Bella to Emma can fetch a small file for Emma. Both voices use the same model, as does Fenrir. The app checks the browser cache for the model it expects to use. Even when the model is there, the browser may still need other files from the internet.
 

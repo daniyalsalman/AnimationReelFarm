@@ -8,6 +8,7 @@
 // openOwnAudio, alignOwnAudio   the person's own recording instead of a voice. See own-audio.js
 // It does not know what a scene is, or where the sound goes.
 import { speakLocal, voicesLocal } from './local.js';
+import { isKnownSilent } from './silent-chip.js';
 import { trim } from './trim.js';
 export { canRead } from './can-read.js';
 export { alignOwnAudio, openOwnAudio } from './own-audio.js';
@@ -31,10 +32,11 @@ async function savedModel(fast) {
 }
 
 // What this device can do. The built-in voice is quick with WebGPU and slow without it.
-// A browser can have WebGPU while the computer has no chip for it, or one that lacks the small numbers our voice uses.
+// A browser can have WebGPU while the computer has no chip for it, or one that lacks the small numbers our voice uses,
+// or one that turned out to return only silence.
 export async function canSpeak() {
   const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
-  const fast = Boolean(adapter?.features.has('shader-f16'));
+  const fast = Boolean(adapter?.features.has('shader-f16')) && !isKnownSilent();
   return { fast, megabytes: fast ? 86 : 178, saved: await savedModel(fast) };
 }
 

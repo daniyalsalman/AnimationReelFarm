@@ -35,6 +35,19 @@ const SLOW_LIBRARY = `
     },
   };`;
 
+// Some graphics chips start the voice without an error, and then every number that comes back is broken.
+const BROKEN_CHIP = `
+  export const LogLevel = {}, env = {}, Tensor = class {};
+  export const AutoTokenizer = { from_pretrained: async () => () => ({ input_ids: { size: 9 } }) };
+  export const StyleTextToSpeech2Model = {
+    from_pretrained: async (name, { device }) => async () => {
+      await fetch('https://huggingface.co/asked/' + device);
+      const sound = device === 'webgpu' ? NaN : 0.2;
+      return { waveform: { data: new Float32Array(24000).fill(sound) }, durations: { data: new Array(64).fill(2) } };
+    },
+  };`;
+const HEALTHY_CHIP = BROKEN_CHIP.replace('NaN', '0.2');
+
 async function filesAsked(page, adapter, { library = LIBRARY, files = 1 } = {}) {
   const asked = [];
   await page.addInitScript((features) => {
@@ -90,4 +103,26 @@ test('a slow computer gets time to start and can retry a failed read without rel
   await page.locator('#make').click();
   await expect(page.locator('#say')).toHaveText('Your reel is ready.');
   expect(asked).toEqual(['started', 'spoken', 'started', 'spoken']);
+});
+
+test('a graphics chip that returns only silence hands over to the processor, also on the next visit', async ({
+  page,
+}) => {
+  const { asked } = await filesAsked(page, ['shader-f16'], { library: BROKEN_CHIP, files: 2 });
+  await expect(page.locator('#say')).toHaveText('Your reel is ready.');
+  expect(asked).toEqual(['webgpu', 'wasm']); // the same line again, now with sound
+
+  await page.goto(board());
+  await useVoice(page, 'builtin/af_bella');
+  await expect(page.locator('#voicenote')).toContainText('178 MB');
+  await page.locator('#script').fill('Coffee has a fake key.');
+  await page.getByRole('button', { name: 'Create video' }).click();
+  await expect(page.locator('#say')).toHaveText('Your reel is ready.');
+  expect(asked).toEqual(['webgpu', 'wasm', 'wasm']);
+});
+
+test('a graphics chip that speaks keeps reading', async ({ page }) => {
+  const { asked } = await filesAsked(page, ['shader-f16'], { library: HEALTHY_CHIP });
+  await expect(page.locator('#say')).toHaveText('Your reel is ready.');
+  expect(asked).toEqual(['webgpu']);
 });
