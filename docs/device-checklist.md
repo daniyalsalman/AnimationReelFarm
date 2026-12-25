@@ -19,6 +19,7 @@ Open a new tab. Rotate the phone or resize the window. Nothing should scroll sid
 ## Check the downloads
 
 - Swap a picture, add a second one, then use **Undo** and **Redo** on that scene. A change in another scene should stay in place.
+- Press **Change** in a scene and choose **Use your own picture**. Try a photo taken with the phone held upright and a logo without a background, in a flat look and in Toy worlds. The photo should stand the right way up. Copy the link and open it: that scene should show one of our pictures.
 - Drag the slider to pause on a frame, then press the arrow keys. Each press should move one frame. Download **Cover image** and check that the 1080 × 1920 PNG matches the paused frame. Try a frame with captions and one without.
 - Turn off **Show captions in the video**. Save the video and **Captions**. Open the SRT alongside the video in a player that supports subtitles. Check that each line follows the scene changes and that toggling the player’s subtitles hides all captions.
 - When the voice is ready, save **Voice only**. Check the pauses against the video. The WAV should contain no music or effects.

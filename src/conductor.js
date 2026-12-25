@@ -5,7 +5,16 @@ import { makeClips, openFilm, planShots, price, unmade } from './modules/clips/i
 import { canDraw, draw, drawEndLine, drawOver, FPS, H, loadShapes, prepare, sceneAt, W } from './modules/draw/index.js';
 import { find } from './modules/find/index.js';
 import { draft, isSaved, keepDraft, opened, recent, saved, toggle } from './modules/keep/index.js';
-import { hasPicture, pathsOf, search, vocabulary } from './modules/pictures/index.js';
+import {
+  addOwnPicture,
+  hasPicture,
+  isOwnName,
+  ownPicture,
+  ownPictures,
+  pathsOf,
+  search,
+  vocabulary,
+} from './modules/pictures/index.js';
 import {
   carryPictures,
   checkBoard,
@@ -36,10 +45,11 @@ export const FRAME = { width: W, height: H };
 export { subtitles } from './modules/save/subtitles.js';
 export { narration } from './modules/save/narration.js';
 export { canDraw, canRead, canSpeak, cleanAnswer, openOwnAudio, prepare, requestText, sceneAt, pathsOf, voices };
-export { browserAi, computerAi, connect, finishConnect, isIdea, search as searchPictures, writeScript };
+export { addOwnPicture, browserAi, computerAi, connect, finishConnect, isIdea, ownPicture, writeScript };
 
 // ---------- the storyboard ----------
-const loadPictures = (names) => loadShapes(Object.fromEntries(names.map((name) => [name, pathsOf(name)])));
+const loadPictures = (names) =>
+  loadShapes(Object.fromEntries(names.map((name) => [name, ownPicture(name) ?? pathsOf(name)])));
 const picturesIn = (scenes) => scenes.flatMap((s) => s.props.map((p) => p.icon));
 
 // Joins the answers of plan and timing, and keeps the scenes that fit in the longest reel.
@@ -91,6 +101,9 @@ export async function setPicture(board, index, { slot, icon, restore }) {
   await prepare(board);
 }
 
+// The person's own pictures come first until they type a word, so that they can use one again.
+export const searchPictures = ({ text }) => [...(text.trim() ? [] : ownPictures().toReversed()), ...search({ text })];
+
 // ---------- pictures from the AI that wrote the script ----------
 // The lines go to the service that wrote them. Answers what usePictures needs, or throws.
 export async function betterPictures({ script, ...account }) {
@@ -117,12 +130,16 @@ export function usePictures(board, better) {
 
 // ---------- links ----------
 // The browser can hand back an old or damaged draft after visiting a writing service.
+// The person's own pictures are gone after that visit, so those scenes come back without them.
 export function readDraft(value) {
   const { board } = checkBoard(value);
+  for (const scene of board?.scenes ?? [])
+    scene.props = scene.props.filter(({ icon }) => !isOwnName(icon) || ownPicture(icon));
   return board && picturesIn(board.scenes).every(hasPicture) ? board : null;
 }
 
 // Only the pictures that the person changed go into the link. The rest follows from the words.
+// A picture of their own stays on their device. The link has the picture that the words give instead.
 // With start, the link opens the editor instead of playing the reel.
 export function makeLink({ script, look, board, mood, start }) {
   const own = makeBoard(script).board;
@@ -130,7 +147,7 @@ export function makeLink({ script, look, board, mood, start }) {
     const original = own.scenes[i];
     if (original?.line !== scene.line) return []; // a recording can hold more lines than the link opens
     const changes = scene.props.flatMap(({ icon }, slot) =>
-      original.props[slot]?.icon === icon ? [] : [[i, slot, icon]],
+      original.props[slot]?.icon === icon || isOwnName(icon) ? [] : [[i, slot, icon]],
     );
     if (original.props.length > scene.props.length) changes.push([i, 1, null]);
     return changes;

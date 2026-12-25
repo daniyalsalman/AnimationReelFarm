@@ -14,6 +14,7 @@ import { captions as drawCaptions, fontOf } from './captions.js';
 import { sceneAt } from './scene-at.js';
 import { sketchBg, sketchProp } from './sketch.js';
 import { mouthAt } from './speaking.js';
+import { drawSticker } from './sticker.js';
 import { LENGTH, transition } from './transitions.js';
 export { sceneAt };
 export const W = 1080,
@@ -107,11 +108,15 @@ export const STYLES = {
 
 // ---------- icons ----------
 const ICONS = {};
-// shapes: { coffee: ['M3 14c...', ...] }
+// shapes: { coffee: ['M3 14c...', ...], 'own-1': { image, light } }. The second kind is the person's own picture.
 export function loadShapes(shapes) {
   const NS = 'http://www.w3.org/2000/svg';
   for (const [n, paths] of Object.entries(shapes)) {
     if (ICONS[n]) continue;
+    if (paths.image) {
+      ICONS[n] = paths;
+      continue;
+    }
     const lines = [];
     for (const d of paths)
       for (const sub of splitSubpaths(d)) {
@@ -183,6 +188,14 @@ function prop(ctx, S, p, t, boil, idx) {
   else if (p.motion === 'shake') rot = Math.sin(t * 22) * 0.07;
   else if (p.motion === 'grow') sc *= 1 + 0.12 * easeOut(p.age / 3);
   else rot = Math.sin(t * 1.5 + idx) * 0.025;
+  if (lines.image)
+    return drawSticker(ctx, S, p.icon, lines, {
+      x,
+      y,
+      size: sc * 24,
+      turn: st.drawn ? rot + (boil - 2) * 0.004 : rot,
+      shown: reveal,
+    });
   if (S === 'paper' && paperProp(ctx, p, (sc * 24) / p.size, x, y, rot)) return;
   const map = (q) => {
     const a = (q[0] - 12) * sc,
