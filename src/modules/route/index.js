@@ -19,8 +19,8 @@ export const engine = (id) => ENGINES.find((one) => one.id === id);
 const LONGEST_IDEA = 40; // words
 export function isIdea({ words }) {
   const text = words.trim();
-  const sentences = text.split(/[.!?…。！？]+(?:\s+|$)|\n+/).filter(Boolean);
-  return sentences.length === 1 && !/[.!…。！]["”’)]*$/.test(text) && text.split(/\s+/).length <= LONGEST_IDEA;
+  const sentences = text.split(/[.!?…۔؟।。！？]+(?:\s+|$)|\n+/).filter(Boolean);
+  return sentences.length === 1 && !/[.!…۔।。！]["”’)]*$/.test(text) && text.split(/\s+/).length <= LONGEST_IDEA;
 }
 
 const MODES = {
