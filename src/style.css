@@ -388,6 +388,7 @@ body[data-state='done'] .box {
 body[data-state='done'] .made {
   display: grid;
   gap: 12px;
+  container-type: inline-size;
 }
 body[data-state='done'] .big {
   margin: 0;
@@ -431,19 +432,26 @@ body[data-state='done'] #say {
 }
 #swap {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Leave room for "Paper cutouts" even when the selected name turns bold. */
+  grid-template-columns: 1fr 1fr 1.25fr;
   gap: 2px;
   background: var(--louder);
   border-radius: 24px;
   padding: 4px;
+}
+@container (width < 300px) {
+  #swap {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 #swap button {
   border: 0;
   background: none;
   border-radius: 999px;
   min-height: 40px;
-  padding: 0 2px;
-  font-size: 14px;
+  padding: 0 10px;
+  white-space: nowrap;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
 }

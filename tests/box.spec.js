@@ -83,6 +83,35 @@ test('the buttons under the reel line up, are easy to press and stay on one line
   await expect(button(page, 'Link copied').locator('svg')).toBeVisible();
 });
 
+test('layout in every browser: even the selected look has space on both sides of its name', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'An octopus has three hearts.', 'Paper');
+  await make(page);
+  const looks = page.locator('#swap');
+  await expect(button(looks, 'Paper cutouts')).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 816, 1280]) {
+    await page.setViewportSize({ width, height: 860 });
+    const labels = await looks.locator('button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const text = range.getBoundingClientRect();
+        const pill = button.getBoundingClientRect();
+        return {
+          name: button.textContent,
+          lines: range.getClientRects().length,
+          gap: Math.min(text.left - pill.left, pill.right - text.right),
+        };
+      }),
+    );
+    for (const { name, lines, gap } of labels) {
+      expect(lines, `${name} at ${width}px`).toBe(1);
+      expect(gap, `${name} at ${width}px`).toBeGreaterThanOrEqual(8);
+    }
+  }
+});
+
 test('new words can bring in the other 3D character, and the reel still plays', async ({ page }) => {
   const broken = [];
   page.on('pageerror', (error) => broken.push(error.message));
