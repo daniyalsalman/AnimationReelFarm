@@ -32,6 +32,7 @@ import { fromLink, toLink } from './modules/share/index.js';
 import { makeMusic, mix } from './modules/sound/index.js';
 import { timeLines, trimToLimit } from './modules/timing/index.js';
 import { alignOwnAudio, canRead, canSpeak, openOwnAudio, speak, voices } from './modules/voice/index.js';
+export { microphone, recordingLimit } from './modules/voice/microphone.js';
 import {
   browserAi,
   computerAi,
