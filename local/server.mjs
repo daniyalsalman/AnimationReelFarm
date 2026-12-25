@@ -103,7 +103,7 @@ export function createHelper({ voicebox = 'http://127.0.0.1:17493', writer = cre
       return json(res, 200, { app: APP, voices: await voices(voicebox), writer: writer.status() });
     if (req.method === 'POST' && pathname === '/local/writer') return write({ res, writer });
     if (req.method === 'POST' && pathname === '/local/write') {
-      const { text } = await readJson(req).catch(() => ({}));
+      const { text } = (await readJson(req).catch(() => null)) ?? {}; // null is JSON too
       if (typeof text !== 'string' || !text.trim()) return json(res, 400, { error: 'bad request' });
       return write({ res, writer, text });
     }
