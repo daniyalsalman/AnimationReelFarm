@@ -60,6 +60,12 @@ test('a link that unpacks to more than 20,000 characters gives nothing', async (
   assert.ok(performance.now() - started < 3000, 'unpacking stops early');
 });
 
+test('a link keeps the caption choices, and has nothing extra without them', async () => {
+  const reel = { ...REEL, mood: 'calm', captions: { position: 'bottom', background: 'dark' } };
+  assert.deepEqual(await fromLink(await toLink(reel)), reel);
+  assert.equal(await toLink({ ...REEL, captions: undefined }), await toLink(REEL));
+});
+
 test('a link with the wrong shape gives nothing', async () => {
   const good = { v: 1, t: 'Hello there.', l: 'toy', s: [] };
   assert.ok(await fromLink(await pack(good)));
@@ -75,6 +81,12 @@ test('a link with the wrong shape gives nothing', async () => {
     { ...good, m: ['calm'] },
     { ...good, m: null },
     { ...good, m: 'unknown' },
+    { ...good, c: null },
+    { ...good, c: 'large' },
+    { ...good, c: ['large'] },
+    { ...good, c: { size: 2 } },
+    { ...good, c: { size: '<b>' } },
+    { ...good, c: { a: 'b', c: 'd', e: 'f', g: 'h', i: 'j', k: 'l', m: 'n' } },
     { ...good, s: 'x' },
     { ...good, s: [[0, 0]] },
     { ...good, s: [[-1, 0, 'cat']] },

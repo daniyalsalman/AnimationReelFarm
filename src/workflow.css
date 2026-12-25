@@ -149,6 +149,95 @@ body[data-state='done'] #timeline {
   color: var(--text);
   font-size: 15px;
 }
+#caption-style {
+  margin: 14px 0 0;
+}
+#caption-menus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.tick:has(#captions:not(:checked)) + #caption-style {
+  display: none;
+}
+#caption-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+#caption-presets button {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-weight: 550;
+  font-size: 14px;
+  border-radius: 13px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+}
+#caption-presets button:hover {
+  background: var(--quieter);
+  border-color: var(--link);
+}
+#caption-presets button[aria-pressed='true'] {
+  background: var(--brand-quiet);
+  border-color: var(--link);
+}
+#caption-more {
+  display: none;
+}
+@media (max-width: 820px) {
+  /* One row to swipe. It runs to the edge of the panel, so that a style that is cut off shows there are more. */
+  #caption-presets {
+    display: flex;
+    margin-inline: -22px;
+    padding: 2px 22px;
+    overflow-x: auto;
+    scroll-padding-inline: 22px;
+    scrollbar-width: none;
+  }
+  #caption-presets button {
+    flex: none;
+    padding-inline: 16px;
+  }
+  /* A ready-made style is enough for most people, so the menus wait behind a button. */
+  #caption-more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-weight: 550;
+    font-size: 15px;
+  }
+  #caption-more svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #caption-more[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  #caption-more[aria-expanded='false'] + #caption-menus {
+    display: none;
+  }
+  #caption-menus {
+    margin-top: 4px;
+  }
+}
+#caption-style label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
 #export-info h3 {
   margin: 20px 0 10px;
   font-size: 17px;

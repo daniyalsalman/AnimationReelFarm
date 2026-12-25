@@ -3,6 +3,8 @@
 import * as catalog from './modules/catalog/index.js';
 import { makeClips, openFilm, planShots, price, unmade } from './modules/clips/index.js';
 import { canDraw, draw, drawEndLine, drawOver, FPS, H, loadShapes, prepare, sceneAt, W } from './modules/draw/index.js';
+import { captionChanges, captionStyle } from './modules/draw/index.js';
+export { CAPTION_PRESETS } from './modules/draw/index.js';
 import { find } from './modules/find/index.js';
 import { draft, isSaved, keepDraft, opened, recent, saved, toggle } from './modules/keep/index.js';
 import {
@@ -141,7 +143,7 @@ export function readDraft(value) {
 // Only the pictures that the person changed go into the link. The rest follows from the words.
 // A picture of their own stays on their device. The link has the picture that the words give instead.
 // With start, the link opens the editor instead of playing the reel.
-export function makeLink({ script, look, board, mood, start }) {
+export function makeLink({ script, look, board, mood, captions, start }) {
   const own = makeBoard(script).board;
   const swaps = board.scenes.flatMap((scene, i) => {
     const original = own.scenes[i];
@@ -152,22 +154,24 @@ export function makeLink({ script, look, board, mood, start }) {
     if (original.props.length > scene.props.length) changes.push([i, 1, null]);
     return changes;
   });
-  return toLink({ script: script.slice(0, LONGEST_IN_LINK), look, swaps, mood, start });
+  captions = captionChanges(captions);
+  return toLink({ script: script.slice(0, LONGEST_IN_LINK), look, swaps, mood, captions, start });
 }
 const LONGEST_IN_LINK = 12_000; // letters. A reel uses 4,000 at most
 
-// '#r=...' => { script, look, board, mood }, or null when anything in the link is damaged or unknown.
+// '#r=...' => { script, look, board, mood, captions }, or null when anything in the link is damaged or unknown.
 export async function openLink(hash) {
   const link = await fromLink(hash);
   if (!link || !Object.hasOwn(TURN, link.look) || !link.swaps.every(([, , name]) => name === null || hasPicture(name)))
     return null;
   const { script, look, swaps, mood = 'auto' } = link;
+  const captions = captionStyle(link.captions);
   const { board } = makeBoard(script);
   for (const [index, slot, icon] of swaps)
     if (board.scenes[index])
       board.scenes[index] = timedScene(putPicture({ scene: board.scenes[index], index, slot, icon }));
   loadPictures(picturesIn(board.scenes));
-  return checkBoard(board).ok ? { script, look, board, mood } : null;
+  return captions && checkBoard(board).ok ? { script, look, board, mood, captions } : null;
 }
 
 // ---------- the directory ----------
@@ -201,12 +205,12 @@ export const startLink = ({ script, look }) =>
 
 // ---------- one frame ----------
 const END = 1.5; // seconds that the closing line shows
-function closing(ctx, board, look, t, endLine) {
-  if (endLine && t >= board.duration - END) drawEndLine(ctx, look);
+function closing(ctx, board, look, t, { endLine, captions }) {
+  if (endLine && t >= board.duration - END) drawEndLine(ctx, look, captions);
 }
 export function drawFrame(ctx, board, look, t, { small, endLine, captions } = {}) {
   draw(ctx, board, look, t, { small, captions });
-  closing(ctx, board, look, t, endLine);
+  closing(ctx, board, look, t, { endLine, captions });
 }
 export async function drawFilm(ctx, board, film, t, { endLine, captions } = {}) {
   const at = Math.max(
@@ -214,7 +218,7 @@ export async function drawFilm(ctx, board, film, t, { endLine, captions } = {}) 
     film.shots.findLastIndex((s) => t >= s.start),
   );
   drawOver(ctx, board, await film.frame(at, t - film.shots[at].start), t, { captions });
-  closing(ctx, board, 'film', t, endLine);
+  closing(ctx, board, 'film', t, { endLine, captions });
 }
 
 // ---------- AI video with ImagineArt ----------
