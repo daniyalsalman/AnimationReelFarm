@@ -60,4 +60,4 @@ Why is the sky blue? Sunlight looks white. But it hides every color of the rainb
 
 Pick any style on the board first. **Chalkboard** is one of the buttons under the finished reel.
 
-[Back to AnimationReelFarm](../../README.md)
+[Back to AnimationFarm](../../README.md)

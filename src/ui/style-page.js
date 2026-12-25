@@ -26,7 +26,7 @@ const factsOf = ({ recipe, story, look }) => [
 // gist: the line with the number that matters, as text and elements
 // item: what Save keeps, { kind, id, name, colours }
 export function showStyle({ name, about, gist, item, style, files, inside, zip }) {
-  document.title = `${name} · CreativeFarmPedia`;
+  document.title = `${name} · AnimationFarm`;
   $('#name').textContent = name;
   $('#about').textContent = about;
   $('#gist').append(...gist);

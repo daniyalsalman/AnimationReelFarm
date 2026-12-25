@@ -14,7 +14,7 @@ const WORDS = {
   NO_ENCODER: 'This browser cannot save video. Open this page in Chrome, Edge or Safari 26.',
   SAVE_FAILED: 'The video did not finish. Close other tabs and press Save video again.',
   AI_BUSY: 'The free AI service is busy. Try again in a minute, or use another way below.',
-  HELPER_CLOSED: 'The app on your computer was closed. Open CreativeFarmPedia again and try once more.',
+  HELPER_CLOSED: 'The app on your computer was closed. Open AnimationFarm again and try once more.',
   WRITER_FAILED: 'The writer on this computer stopped. Close other big programs and try again.',
   WRONG_FILE: 'The download was damaged, so we threw it away. Try again.',
   NO_ROOM: 'Your disk is full. The free writer needs about 4 GB.',

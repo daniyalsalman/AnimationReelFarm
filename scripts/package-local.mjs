@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const readme = `AnimationReelFarm
+const readme = `AnimationFarm
 
 You need Node.js 22.12 or newer. You can get it at https://nodejs.org/.
 
-Extract the whole ZIP. Open the AnimationReelFarm folder and start the app.
+Extract the whole ZIP. Open the AnimationFarm folder and start the app.
 
   Windows    Double-click Start Windows.cmd
   Mac        Double-click Start Mac.command
@@ -26,7 +26,7 @@ Voicebox, start it before opening the page to see its voices in the menu.
 For a shortcut on your desktop, run node local/setup.mjs from this folder. It also pins the app
 to the bar at the bottom on Mac and Ubuntu. node local/setup.mjs --remove takes it all away again.
 
-The app opens on the homepage of CreativeFarmPedia. Press a creator's card, then Create a
+The app opens on the homepage of AnimationFarm. Press a creator's card, then Create a
 video like this, or press New video and choose a creator or category there. Say what your
 video is about and press Create video.
 
@@ -114,7 +114,7 @@ function copySource(app) {
 // Stage only files meant for distribution. A fresh archive drops stale assets after a rebuild.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arf-'));
 try {
-  const app = path.join(tmp, 'AnimationReelFarm');
+  const app = path.join(tmp, 'AnimationFarm');
   copySource(app);
   fs.cpSync(path.join(app, 'source/local'), path.join(app, 'local'), { recursive: true });
   fs.copyFileSync('LICENSE', path.join(app, 'LICENSE'));
@@ -124,10 +124,10 @@ try {
   for (const name of ['Start Mac.command', 'Start Linux.sh']) {
     fs.writeFileSync(path.join(app, name), unix, { mode: 0o755 });
   }
-  const file = 'AnimationReelFarm-local.zip';
-  execFileSync('zip', ['-qr', file, 'AnimationReelFarm'], { cwd: tmp });
+  const file = 'AnimationFarm-local.zip';
+  execFileSync('zip', ['-qr', file, 'AnimationFarm'], { cwd: tmp });
   fs.copyFileSync(path.join(tmp, file), path.join('pages', file));
-  execFileSync('tar', ['-czf', path.resolve('pages/AnimationReelFarm-local.tar.gz'), '-C', tmp, 'AnimationReelFarm']);
+  execFileSync('tar', ['-czf', path.resolve('pages/AnimationFarm-local.tar.gz'), '-C', tmp, 'AnimationFarm']);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

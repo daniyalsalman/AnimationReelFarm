@@ -30,8 +30,9 @@ self.fetch = async (url, options) => {
   if (options || !String(url).startsWith(voiceFiles) || !String(url).endsWith('.bin')) return request(url, options);
   let cache;
   try {
-    cache = await self.caches.open('animationreelfarm-voices');
-    const file = await cache.match(url);
+    cache = await self.caches.open('animationfarm-voices');
+    // Keep the voices downloaded before the rename usable offline.
+    const file = (await cache.match(url)) ?? (await self.caches.match(url, { cacheName: 'animationreelfarm-voices' }));
     if (file) return file;
   } catch {
     // Storage may be unavailable in private browsing.

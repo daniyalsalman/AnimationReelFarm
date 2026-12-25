@@ -38,7 +38,7 @@ const HEADERS = {
 };
 const HOME = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 const MAX_BODY = 20_000;
-const APP = 'creativefarmpedia';
+const APP = 'animationfarm';
 const PORTS = [4321, 4330]; // the first one that is free
 const LONG = 12 * 60; // minutes in the background without a visit, until it ends by itself
 
@@ -200,7 +200,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
   const fixed = process.env.PORT; // for tests. 0 is any port that is free
   const there = !fixed && (await running());
   if (there) {
-    console.log(`CreativeFarmPedia is already open at ${there}`);
+    console.log(`AnimationFarm is already open at ${there}`);
     if (!process.env.NO_OPEN) openBrowser(there);
     process.exit();
   }
@@ -218,7 +218,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
   });
   server.on('listening', () => {
     const url = `http://localhost:${server.address().port}/`;
-    console.log(`CreativeFarmPedia is open at ${url}\nClose this window to stop it.`);
+    console.log(`AnimationFarm is open at ${url}\nClose this window to stop it.`);
     if (!process.env.NO_OPEN) openBrowser(url);
   });
   server.listen(port, '127.0.0.1');

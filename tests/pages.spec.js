@@ -92,7 +92,7 @@ test('the public site makes, saves and remixes reels without an account or a voi
   await page.getByText('Without a command').click();
   const download = page.locator('#download');
   await expect(download).toBeVisible();
-  await expect(download).toHaveAttribute('href', './AnimationReelFarm-local.zip');
+  await expect(download).toHaveAttribute('href', './AnimationFarm-local.zip');
   const zip = await request.head(await download.evaluate((a) => a.href));
   expect(zip.ok()).toBe(true);
   expect(zip.headers()['content-type']).toContain('zip');
@@ -115,7 +115,7 @@ test('the public site makes, saves and remixes reels without an account or a voi
   await checkWidths(page, 'the reel');
   const file = page.waitForEvent('download');
   await button('Save video').click();
-  expect((await file).suggestedFilename()).toMatch(/^animationreelfarm-.*\.(mp4|webm)$/);
+  expect((await file).suggestedFilename()).toMatch(/^animationfarm-.*\.(mp4|webm)$/);
   await button('Copy a link to this reel').click();
   await expect(button('Link copied')).toBeVisible();
   const link = await page.evaluate(() => window.copied);
@@ -164,14 +164,14 @@ test('a free voice loads only on request and reuses its files on the next visit'
   });
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const visit of [1, 2]) {
+  for (const visit of [1, 2, 3]) {
     await page.goto(origin + board());
     await page.waitForFunction(() => window.ready);
     await useVoice(page, 'builtin/af_bella');
     await expect(page.locator('#voicenote')).toContainText(visit === 1 ? '178 MB' : 'saved in this browser');
     // The main screen never uses these words. The list is a rule in the product plan.
     expect(await page.locator('main').innerText()).not.toMatch(/\b(API|model|CPU|WebGPU|codec|render|token)s?\b/i);
-    expect(loaded).toHaveLength(visit - 1);
+    expect(loaded).toHaveLength(visit === 1 ? 0 : 1);
     await choose(page, 'Paper');
     await page.locator('#script').fill('Hello.');
     await page.locator('#make').click();
@@ -185,5 +185,13 @@ test('a free voice loads only on request and reuses its files on the next visit'
         const root = 'https://huggingface.co/met4citizen/Kokoro-82M-v1.0-ONNX-HeadTTS/resolve/main/onnx/';
         await cache.put(root + 'model_uint8.onnx', new Response('mock'));
       });
+    // On the last visit only the voice cached by v0.4.1 is available.
+    if (visit === 2)
+      await page.evaluate(async (url) => {
+        const current = await caches.open('animationfarm-voices');
+        const previous = await caches.open('animationreelfarm-voices');
+        await previous.put(url, await current.match(url));
+        await caches.delete('animationfarm-voices');
+      }, voice);
   }
 });

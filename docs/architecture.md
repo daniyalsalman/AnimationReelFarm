@@ -1,6 +1,6 @@
-# CreativeFarmPedia architecture
+# AnimationFarm architecture
 
-CreativeFarmPedia is a directory of creators, sorted by how their videos are made. Every category comes with a pack that explains the style, and a **Create video** button that makes a new video in it.
+AnimationFarm is a directory of creators, sorted by how their videos are made. Every category comes with a pack that explains the style, and a **Create video** button that makes a new video in it.
 
 This page is the plan. These parts exist today:
 

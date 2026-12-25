@@ -1,11 +1,11 @@
 {
-  "name": "animationreelfarm",
-  "version": "0.4.1",
+  "name": "animationfarm",
+  "version": "0.4.2",
   "description": "Turn a script into an animated reel with captions and music, right in your browser.",
-  "homepage": "https://github.com/imagine-art/AnimationReelFarm#readme",
+  "homepage": "https://github.com/imagine-art/AnimationFarm#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/imagine-art/AnimationReelFarm.git"
+    "url": "git+https://github.com/imagine-art/AnimationFarm.git"
   },
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "node": ">=22.12"
   },
   "bin": {
-    "animationreelfarm": "local/server.mjs"
+    "animationfarm": "local/server.mjs"
   },
   "files": [
     "dist",

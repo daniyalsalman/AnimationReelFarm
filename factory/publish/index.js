@@ -13,7 +13,7 @@
 import { guides } from './guides.js';
 import { zip } from './zip.js';
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 const ON_A_PAGE = 100;
 const ON_THE_FRONT = 100;
 const ART_ON_THE_FRONT = 6;

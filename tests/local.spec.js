@@ -263,7 +263,7 @@ test('a static copy of the full app works in a subfolder and never asks for the 
   page,
   context,
 }) => {
-  const SITE = 'https://example.org/AnimationReelFarm/';
+  const SITE = 'https://example.org/AnimationFarm/';
   const asked = [];
   const missing = [];
   await context.route(/^https?:/, (route) => {

@@ -1,4 +1,4 @@
-# Contributing to AnimationReelFarm
+# Contributing to AnimationFarm
 
 ## Add a look
 
@@ -69,7 +69,7 @@ This rewrites **all** 2D strips in `tests/frames/`. Inspect the images, keep onl
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `npm run build`                     | Builds the full app in `dist/`.                                                                                   |
 | `npm run local`                     | Builds the full app and starts it with its local helper: the free writer and Voicebox voices.                     |
-| `npm run build:pages`               | Builds the full app, the public site in `pages/` and its `AnimationReelFarm-local.zip` download.                  |
+| `npm run build:pages`               | Builds the full app, the public site in `pages/` and its `AnimationFarm-local.zip` download.                  |
 | `npm run build:github`              | Builds the site in `pages/` with a link to the latest GitHub release. Use this to check the published layout.     |
 | `npm run preview -- --outDir pages` | Serves the web build in `pages/`. Try the board, voice samples, music and your own recording.                     |
 | `npm test`                          | Runs the Node.js tests, including the module boundaries.                                                          |
@@ -87,7 +87,7 @@ The local Pages preview uses the ZIP in `pages/`. The published site links to th
 
 1. In GitHub Actions, select **Draft desktop release** ([release.yml](.github/workflows/release.yml)) and choose **Run workflow**. This manual workflow (`workflow_dispatch`) takes the version in `package.json` with a leading `v`. For example, enter `v0.3.0` for `0.3.0`.
 2. Wait for all three runners to extract the same ZIP and start the app using the Windows, macOS and Linux launchers. Resolve any failures before releasing.
-3. Review the draft release, including its tag, notes, `AnimationReelFarm-local.zip` and `SHA256SUMS`. Publish it manually as the latest release and check that both download links work.
+3. Review the draft release, including its tag, notes, `AnimationFarm-local.zip` and `SHA256SUMS`. Publish it manually as the latest release and check that both download links work.
 4. For a Pages deployment, run **publish site** ([pages.yml](.github/workflows/pages.yml)) from the same code. On the published site, choose **Desktop version** and check that **Download ZIP** gets the release you just published.
 
 ## Where the code lives

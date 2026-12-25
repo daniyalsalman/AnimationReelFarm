@@ -25,7 +25,7 @@ async function download(page, selector, extension, type) {
   const ready = page.waitForEvent('download');
   await page.locator(selector).click();
   const file = await ready;
-  expect(file.suggestedFilename()).toBe('animationreelfarm-the-cat-sleeps-all.' + extension);
+  expect(file.suggestedFilename()).toBe('animationfarm-the-cat-sleeps-all.' + extension);
   expect(await page.evaluate(async (url) => (await fetch(url)).headers.get('content-type'), file.url())).toBe(type);
   return fs.readFileSync(await file.path());
 }

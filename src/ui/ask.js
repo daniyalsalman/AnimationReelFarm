@@ -16,7 +16,7 @@ const PLACES = PAGES
 const BOTH = `“${PLACES.find(([mode]) => mode === 'hybrid')[1]}”`;
 const LACKS = {
   write: `The free writer does not run on this kind of computer. Type the whole script yourself, or choose ${BOTH}.`,
-  closed: 'The app on your computer was closed. Open CreativeFarmPedia again, then press Create video.',
+  closed: 'The app on your computer was closed. Open AnimationFarm again, then press Create video.',
   clip: `This style needs a video tool that works online. Choose ${BOTH}.`,
   picture: `This style needs a picture tool that works online. Choose ${BOTH}.`,
 };

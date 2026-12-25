@@ -4,11 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 const PLACES = {
-  darwin: () => path.join(os.homedir(), 'Library/Application Support/CreativeFarmPedia'),
-  win32: () => path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData/Local'), 'CreativeFarmPedia'),
+  darwin: () => path.join(os.homedir(), 'Library/Application Support/AnimationFarm'),
+  win32: () => path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData/Local'), 'AnimationFarm'),
 };
-const linux = () =>
-  path.join(process.env.XDG_DATA_HOME ?? path.join(os.homedir(), '.local/share'), 'creativefarmpedia');
+const linux = () => path.join(process.env.XDG_DATA_HOME ?? path.join(os.homedir(), '.local/share'), 'animationfarm');
 
 export function homeOf() {
   const around = path.resolve(import.meta.dirname, '../..');

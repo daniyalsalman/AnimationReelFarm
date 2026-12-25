@@ -44,11 +44,11 @@ test(
 
     execFileSync(process.execPath, [path.resolve('scripts/package-local.mjs')], { cwd: root });
     assert.equal(fs.readFileSync(path.join(root, 'pages/index.html'), 'utf8'), 'online only');
-    const zip = path.join(root, 'pages/AnimationReelFarm-local.zip');
+    const zip = path.join(root, 'pages/AnimationFarm-local.zip');
     const extracted = path.join(root, 'test download');
     execFileSync('unzip', ['-q', zip, '-d', extracted]);
-    assert.deepEqual(fs.readdirSync(extracted), ['AnimationReelFarm']);
-    const app = path.join(extracted, 'AnimationReelFarm');
+    assert.deepEqual(fs.readdirSync(extracted), ['AnimationFarm']);
+    const app = path.join(extracted, 'AnimationFarm');
     assert.deepEqual(fs.readdirSync(app).sort(), [
       'LICENSE',
       'README.txt',
@@ -90,10 +90,10 @@ test(
       fs.readdirSync(path.join(app, 'local')),
       fs.readdirSync('local').filter((name) => !name.startsWith('.')),
     );
-    const packed = execFileSync('tar', ['-tzf', path.join(root, 'pages/AnimationReelFarm-local.tar.gz')], {
+    const packed = execFileSync('tar', ['-tzf', path.join(root, 'pages/AnimationFarm-local.tar.gz')], {
       encoding: 'utf8',
     });
-    assert.match(packed, /^AnimationReelFarm\/local\/setup\.mjs$/m);
+    assert.match(packed, /^AnimationFarm\/local\/setup\.mjs$/m);
     assert.match(fs.readFileSync(path.join(app, 'README.txt'), 'utf8'), /Node.js 22\.12/);
     fs.accessSync(path.join(app, 'Start Mac.command'), fs.constants.X_OK);
     const server = spawn(path.join(app, 'Start Linux.sh'), {

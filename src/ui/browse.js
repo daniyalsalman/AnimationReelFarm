@@ -21,7 +21,7 @@ export async function startBrowse(query) {
   }
   LISTS[place](front, query);
   startWindows(Promise.resolve(front));
-  document.title = `${$('#title').textContent} · CreativeFarmPedia`;
+  document.title = `${$('#title').textContent} · AnimationFarm`;
   showPage();
   if (place === 'creators') startRail($('#sieve'));
 }

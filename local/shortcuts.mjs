@@ -9,8 +9,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-const NAME = 'CreativeFarmPedia';
-const ID = 'art.imagine.creativefarmpedia';
+const NAME = 'AnimationFarm';
+const ID = 'art.imagine.animationfarm';
 const ABOUT = 'Make short videos in the style of the creators you like';
 const run = promisify(execFile);
 const quiet = (...args) =>
@@ -66,7 +66,7 @@ const mac = {
   places: () => ({
     desktop: path.join(os.homedir(), 'Desktop'),
     apps: path.join(os.homedir(), 'Applications'),
-    dock: process.env.CREATIVEFARMPEDIA_DOCK || 'com.apple.dock', // the tests bring a list of their own
+    dock: process.env.ANIMATIONFARM_DOCK || 'com.apple.dock', // the tests bring a list of their own
   }),
   async add({ node, app, desktop, apps, dock }) {
     const bundle = path.join(apps, `${NAME}.app`);
@@ -88,17 +88,17 @@ const mac = {
     if (dock === 'com.apple.dock') await quiet('killall', ['Dock']); // it reads its list again
     return true;
   },
-  async remove({ home, desktop, apps, dock }) {
-    const shortcut = path.join(desktop, NAME);
+  async remove({ home, desktop, apps, dock, name }) {
+    const shortcut = path.join(desktop, name);
     if (fs.lstatSync(shortcut, { throwIfNoEntry: false })?.isSymbolicLink()) fs.rmSync(shortcut);
-    fs.rmSync(path.join(apps, `${NAME}.app`), { recursive: true, force: true });
+    fs.rmSync(path.join(apps, `${name}.app`), { recursive: true, force: true });
     const copy = path.join(home, 'dock.plist');
     await run('defaults', ['export', dock, copy]);
     await run('plutil', ['-convert', 'xml1', copy]);
     for (let at = 0; ; at++) {
       const tile = await quiet('plutil', ['-extract', `persistent-apps.${at}`, 'xml1', '-o', '-', copy]);
       if (!tile) break;
-      if (!tile.includes(`${NAME}.app/`)) continue;
+      if (!tile.includes(`${name}.app/`)) continue;
       await run('plutil', ['-remove', `persistent-apps.${at}`, copy]);
       await run('defaults', ['import', dock, copy]);
       if (dock === 'com.apple.dock') await quiet('killall', ['Dock']);
@@ -144,13 +144,13 @@ const windows = {
     }
     return false;
   },
-  async remove({ desktop, apps }) {
-    for (const folder of [desktop, apps]) fs.rmSync(path.join(folder, `${NAME}.lnk`), { force: true });
+  async remove({ desktop, apps, name }) {
+    for (const folder of [desktop, apps]) fs.rmSync(path.join(folder, `${name}.lnk`), { force: true });
   },
 };
 
 // ---------- Linux ----------
-const FILE = 'creativefarmpedia.desktop';
+const FILE = 'animationfarm.desktop';
 // The file is read twice: first as text, where \\ means \, and then as a command, where \ protects these letters.
 const SAFE = { '"': String.raw`\\"`, '`': '\\\\`', $: String.raw`\\$`, '\\': String.raw`\\\\`, '%': '%%' };
 const quoted = (text) => `"${text.replace(/["`$\\%]/g, (letter) => SAFE[letter])}"`;
@@ -185,10 +185,11 @@ Categories=AudioVideo;Video;
     if (!names.includes(FILE)) await pin([...names, FILE]);
     return (await favourites()).some(([, name]) => name === FILE);
   },
-  async remove({ desktop, apps, bar }) {
-    for (const folder of [desktop, apps]) fs.rmSync(path.join(folder, FILE), { force: true });
+  async remove({ desktop, apps, bar, name }) {
+    const file = `${name.toLowerCase()}.desktop`;
+    for (const folder of [desktop, apps]) fs.rmSync(path.join(folder, file), { force: true });
     const names = bar ? (await favourites()).map(([, name]) => name) : [];
-    if (names.includes(FILE)) await pin(names.filter((name) => name !== FILE));
+    if (names.includes(file)) await pin(names.filter((item) => item !== file));
   },
 };
 
@@ -197,5 +198,5 @@ export async function addShortcuts({ places, ...app }) {
   const { desktop, apps, ...more } = { ...(places ?? (await system.places())) };
   return { desktop, apps, pinned: await system.add({ ...app, desktop, apps, ...more }) };
 }
-export const removeShortcuts = async ({ places, home }) =>
-  system.remove({ home, ...(places ?? (await system.places())) });
+export const removeShortcuts = async ({ places, home, previous = false }) =>
+  system.remove({ home, name: previous ? 'CreativeFarmPedia' : NAME, ...(places ?? (await system.places())) });

@@ -29,12 +29,12 @@ test('one shortcut, one pin, and both go away again', async (t) => {
   if (mac) {
     const pins = () => execFileSync('defaults', ['read', places.dock, 'persistent-apps'], { encoding: 'utf8' });
     assert.equal(pins().match(/"file-label"/g).length, 1);
-    const bundle = path.join(places.apps, 'CreativeFarmPedia.app/Contents');
+    const bundle = path.join(places.apps, 'AnimationFarm.app/Contents');
     execFileSync('plutil', ['-lint', path.join(bundle, 'Info.plist')]);
-    execFileSync('sh', ['-n', path.join(bundle, 'MacOS/CreativeFarmPedia')]);
+    execFileSync('sh', ['-n', path.join(bundle, 'MacOS/AnimationFarm')]);
     assert.equal(fs.readFileSync(path.join(bundle, 'Resources/icon.icns')).toString('latin1', 0, 4), 'icns');
     await removeShortcuts({ places, home });
-    assert.doesNotMatch(pins(), /CreativeFarmPedia/);
+    assert.doesNotMatch(pins(), /AnimationFarm/);
     assert.match(pins(), /Mail/);
   } else await removeShortcuts({ places, home });
   assert.deepEqual(fs.readdirSync(places.desktop), ['My notes.txt']);
@@ -45,5 +45,5 @@ test('both commands bring the same Node.js, and nothing runs when only a part of
   const [sh, ps] = ['sh', 'ps1'].map((end) => fs.readFileSync(`public/install.${end}`, 'utf8'));
   assert.equal(/^NODE=(v22\.\d+\.\d+)$/m.exec(sh)[1], /\$version = '(v[\d.]+)'/.exec(ps)[1]);
   assert.equal(sh.trim().split('\n').at(-1), 'main "$@"');
-  assert.equal(ps.trim().split('\n').at(-1), 'Install-CreativeFarmPedia');
+  assert.equal(ps.trim().split('\n').at(-1), 'Install-AnimationFarm');
 });

@@ -20,14 +20,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:pages
-      - run: sha256sum AnimationReelFarm-local.zip AnimationReelFarm-local.tar.gz > SHA256SUMS
+      - run: sha256sum AnimationFarm-local.zip AnimationFarm-local.tar.gz > SHA256SUMS
         working-directory: pages
       - uses: actions/upload-artifact@v4
         with:
           name: desktop
           if-no-files-found: error
           path: |
-            pages/AnimationReelFarm-local.tar.gz
+            pages/AnimationFarm-local.tar.gz
             pages/SHA256SUMS
   setup:
     needs: build

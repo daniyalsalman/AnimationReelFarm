@@ -31,7 +31,7 @@ const inlinePublic = {
       const notices = `"${data('THIRD-PARTY-NOTICES.txt')}" download="THIRD-PARTY-NOTICES.txt"`; // they travel with the file
       // The directory is not in this file, so the frame around the page goes and only the name stays.
       const name =
-        '<header class="alone"><img src="/mark.svg" alt="" width="28" height="28" />CreativeFarmPedia</header>';
+        '<header class="alone"><img src="/mark.svg" alt="" width="28" height="28" />AnimationFarm</header>';
       const plain = swap(swap(html, '<!-- part shell -->', name), '<body class="shell"', '<body');
       const alone = swap(plain, '<script src="/theme.js"></script>', ''); // it is light, because the switch is gone too
       const page = swap(swap(alone, '"/mark.svg"', `"${data('mark.svg')}"`), '"./THIRD-PARTY-NOTICES.txt"', notices);

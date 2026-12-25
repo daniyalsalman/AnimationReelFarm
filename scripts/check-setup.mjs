@@ -29,7 +29,7 @@ const more = withWriter ? '' : '--no-writer';
 const [program, args] = windows
   ? ['powershell.exe', ['-NoProfile', '-Command', `irm ${from}/install.ps1 | iex`]]
   : ['sh', ['-c', `curl -fsSL ${from}/install.sh | sh -s -- ${more}`]];
-const env = { ...process.env, CREATIVEFARMPEDIA_FROM: from, CREATIVEFARMPEDIA_OPTIONS: more, NO_OPEN: '1' };
+const env = { ...process.env, ANIMATIONFARM_FROM: from, ANIMATIONFARM_OPTIONS: more, NO_OPEN: '1' };
 const run = (program, args) =>
   new Promise((done, failed) =>
     spawn(program, args, { env, stdio: ['ignore', 'inherit', 'inherit'] })
@@ -50,14 +50,14 @@ const desktop = windows
     }).trim()
   : path.join(home, 'Desktop');
 const shortcut = {
-  win32: path.join(desktop, 'CreativeFarmPedia.lnk'),
-  darwin: path.join(desktop, 'CreativeFarmPedia'),
-  linux: path.join(home, '.local/share/applications/creativefarmpedia.desktop'),
+  win32: path.join(desktop, 'AnimationFarm.lnk'),
+  darwin: path.join(desktop, 'AnimationFarm'),
+  linux: path.join(home, '.local/share/applications/animationfarm.desktop'),
 }[process.platform];
 assert(fs.existsSync(shortcut), shortcut);
 const status = await isUp();
-assert.equal(status?.app, 'creativefarmpedia');
-assert.match(await (await fetch(APP)).text(), /CreativeFarmPedia/);
+assert.equal(status?.app, 'animationfarm');
+assert.match(await (await fetch(APP)).text(), /AnimationFarm/);
 
 if (withWriter) {
   assert.equal(status.writer.state, 'ready');
@@ -69,10 +69,41 @@ if (withWriter) {
   assert(text?.length > 10, error);
 }
 
+async function closeApp() {
+  await fetch(`${APP}local/stop`, { method: 'POST' });
+  for (let tries = 0; tries < 50 && (await isUp()); tries++) await new Promise((r) => setTimeout(r, 200));
+  assert.equal(await isUp(), null, 'It did not stop');
+}
+await closeApp();
+
+// Exercise the rename on all three systems with an installation laid out like v0.4.1.
+if (!withWriter) {
+  const linux = process.platform === 'linux';
+  const folder = windows
+    ? process.env.LOCALAPPDATA
+    : path.join(home, linux ? '.local/share' : 'Library/Application Support');
+  const place = path.join(folder, linux ? 'animationfarm' : 'AnimationFarm');
+  const previous = path.join(folder, linux ? 'creativefarmpedia' : 'CreativeFarmPedia');
+  const oldLink = path.join(
+    path.dirname(shortcut),
+    (linux ? 'creativefarmpedia' : 'CreativeFarmPedia') + path.extname(shortcut),
+  );
+  assert(!fs.existsSync(previous));
+  fs.mkdirSync(path.join(place, 'writer'), { recursive: true });
+  fs.writeFileSync(path.join(place, 'writer/keep'), 'cached');
+  fs.writeFileSync(path.join(place, 'app/source/package.json'), '{ "name": "animationreelfarm" }');
+  fs.renameSync(shortcut, oldLink);
+  fs.renameSync(place, previous);
+  await run(program, args);
+  assert.equal((await isUp())?.app, 'animationfarm');
+  assert.equal(fs.readFileSync(path.join(place, 'writer/keep'), 'utf8'), 'cached');
+  assert(!fs.existsSync(previous), 'The previous folder was left behind');
+  assert(!fs.lstatSync(oldLink, { throwIfNoEntry: false }), 'The previous shortcut was left behind');
+  assert(fs.existsSync(shortcut), shortcut);
+  await closeApp();
+}
+
 // The shortcut starts the app again after it was closed.
-await fetch(`${APP}local/stop`, { method: 'POST' });
-for (let tries = 0; tries < 50 && (await isUp()); tries++) await new Promise((r) => setTimeout(r, 200));
-assert.equal(await isUp(), null, 'It did not stop');
 if (windows) await run('cmd.exe', ['/d', '/c', 'start', '', '/wait', shortcut]);
 if (process.platform === 'darwin') await run('open', ['--env', 'NO_OPEN=1', shortcut]);
 if (process.platform === 'linux') await run('sh', ['-c', /^Exec=(.*)$/m.exec(fs.readFileSync(shortcut, 'utf8'))[1]]);
@@ -80,9 +111,7 @@ for (let tries = 0; tries < 100 && !(await isUp()); tries++) await new Promise((
 assert(await isUp(), 'The shortcut did not start the app');
 
 if (windows)
-  await run('cmd.exe', ['/d', '/c', path.join(process.env.LOCALAPPDATA, 'CreativeFarmPedia/remove.cmd')]).catch(
-    () => {},
-  );
+  await run('cmd.exe', ['/d', '/c', path.join(process.env.LOCALAPPDATA, 'AnimationFarm/remove.cmd')]).catch(() => {});
 else await run('sh', ['-c', `curl -fsSL ${from}/install.sh | sh -s -- --remove`]);
 assert(!fs.existsSync(shortcut), 'The shortcut is still there');
 assert.equal(await isUp(), null, 'It still runs');

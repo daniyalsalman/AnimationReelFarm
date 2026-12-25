@@ -30,7 +30,7 @@ test('serves the page with the headers that allow threads', async (t) => {
 test('works without Voicebox', async (t) => {
   const url = await start(t, 'http://127.0.0.1:9');
   assert.deepEqual(await (await fetch(`${url}/local/status`)).json(), {
-    app: 'creativefarmpedia',
+    app: 'animationfarm',
     voices: [],
     writer: writer.status(),
   });

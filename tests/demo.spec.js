@@ -40,6 +40,6 @@ test('the demo is one file, and it makes a reel in 3D without asking for anythin
 
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Licenses' }).click();
-  expect(fs.readFileSync(await (await download).path(), 'utf8')).toContain('AnimationReelFarm: third-party notices');
+  expect(fs.readFileSync(await (await download).path(), 'utf8')).toContain('AnimationFarm: third-party notices');
   expect(problems.filter((p) => p !== address)).toEqual([]);
 });

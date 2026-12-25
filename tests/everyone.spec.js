@@ -56,7 +56,7 @@ test('every browser: a reel plays, and is saved or the page says why not', async
     new RegExp(`^(Saved to your downloads\\..*|Saved .* WebM.*|${NO_SAVE})$`),
   );
   if ((await page.locator('#say').textContent()) === NO_SAVE) return;
-  expect((await download).suggestedFilename()).toMatch(/^animationreelfarm-coffee-has-a-fake\.(mp4|webm)$/);
+  expect((await download).suggestedFilename()).toMatch(/^animationfarm-coffee-has-a-fake\.(mp4|webm)$/);
 });
 
 test('every browser: a shared link plays the same reel', async ({ page }) => {

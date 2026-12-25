@@ -1,20 +1,32 @@
-# Sets up CreativeFarmPedia on Windows with one command in PowerShell:
+# Sets up AnimationFarm on Windows with one command in PowerShell:
 #
-#   irm https://imagine-art.github.io/AnimationReelFarm/install.ps1 | iex
+#   irm https://imagine-art.github.io/AnimationFarm/install.ps1 | iex
 #
 # It downloads the app and its own copy of Node.js into one folder and checks both. Then local/setup.mjs in the app puts
 # a shortcut on the desktop and in the Start menu, starts the app, opens it and downloads the free writer. It needs no
-# administrator. To take everything away again:  & "$env:LOCALAPPDATA\CreativeFarmPedia\remove.cmd"
+# administrator. To take everything away again:  & "$env:LOCALAPPDATA\AnimationFarm\remove.cmd"
 
-function Install-CreativeFarmPedia {
+function Install-AnimationFarm {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue' # the progress bar of Windows PowerShell makes a download many times slower
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 # TLS 1.2
 
   $version = 'v22.24.0'
-  $release = if ($env:CREATIVEFARMPEDIA_FROM) { $env:CREATIVEFARMPEDIA_FROM } else { 'https://github.com/imagine-art/AnimationReelFarm/releases/latest/download' }
-  $file = 'AnimationReelFarm-local.tar.gz'
-  $place = if ($env:CREATIVEFARMPEDIA_HOME) { $env:CREATIVEFARMPEDIA_HOME } else { Join-Path $env:LOCALAPPDATA 'CreativeFarmPedia' }
+  $release = if ($env:ANIMATIONFARM_FROM) { $env:ANIMATIONFARM_FROM } else { 'https://github.com/imagine-art/AnimationFarm/releases/latest/download' }
+  $file = 'AnimationFarm-local.tar.gz'
+  $place = if ($env:ANIMATIONFARM_HOME) { $env:ANIMATIONFARM_HOME } else { Join-Path $env:LOCALAPPDATA 'AnimationFarm' }
+  # Keep the downloaded writer when upgrading an earlier one-command installation.
+  $previous = Join-Path $env:LOCALAPPDATA 'CreativeFarmPedia'
+  $destination = $null
+  if (-not $env:ANIMATIONFARM_HOME -and -not (Test-Path -LiteralPath $place) -and
+      (Test-Path -LiteralPath "$previous\node\$version\node.exe") -and
+      (Test-Path -LiteralPath "$previous\app\local\setup.mjs") -and
+      (Test-Path -LiteralPath "$previous\app\source\package.json") -and
+      -not ((Get-Item -LiteralPath $previous).Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+      (Select-String -LiteralPath "$previous\app\source\package.json" -SimpleMatch '"name": "animationreelfarm"' -Quiet)) {
+    $destination = $place
+    $place = $previous
+  }
   $sums = @{
     'win-x64'   = '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366'
     'win-arm64' = '05f458a6f16a9f035b1ee8e007416892b081fc3e3ce89f8f60feba99a8efae61'
@@ -36,7 +48,7 @@ function Install-CreativeFarmPedia {
     if ($LASTEXITCODE) { throw "Could not open $archive" }
   }
 
-  Write-Host "`n  CreativeFarmPedia`n"
+  Write-Host "`n  AnimationFarm`n"
   $new = Join-Path $place 'app.new'
   $app = Join-Path $place 'app'
   $node = Join-Path $place "node\$version\node.exe"
@@ -60,19 +72,29 @@ function Install-CreativeFarmPedia {
   if (-not $line) { throw 'The list of checksums has no line for the app.' }
   $archive = Join-Path $new $file
   Get-Checked "$release/$file" $archive ($line -split '\s')[0]
-  Expand $archive $new 'AnimationReelFarm'
+  Expand $archive $new 'AnimationFarm'
+  if (-not (Test-Path -LiteralPath "$new\AnimationFarm\local\setup.mjs")) { throw 'The app is incomplete. Run the command again.' }
 
   # An older version can still be running.
   $open = Join-Path $app 'local\open.mjs'
   if (Test-Path $open) { & $node $open --stop }
+  if ($destination) {
+    [IO.Directory]::Move($place, $destination)
+    $place = $destination
+    $app = Join-Path $place 'app'
+    $new = Join-Path $place 'app.new'
+    $node = Join-Path $place "node\$version\node.exe"
+  }
   if (Test-Path $app) { Remove-Item -Recurse -Force $app }
-  Move-Item (Join-Path $new 'AnimationReelFarm') $app
+  Move-Item (Join-Path $new 'AnimationFarm') $app
   Remove-Item -Recurse -Force $new
   $setup = Join-Path $app 'local\setup.mjs'
   $remove = "@`"%~dp0node\$version\node.exe`" `"%~dp0app\local\setup.mjs`" --remove && cd /d `"%TEMP%`" && rd /s /q `"%~dp0.`""
   Set-Content -Encoding ascii -Path (Join-Path $place 'remove.cmd') -Value $remove
-  $more = if ($env:CREATIVEFARMPEDIA_OPTIONS) { $env:CREATIVEFARMPEDIA_OPTIONS -split ' ' } else { @() }
+  $more = @()
+  if ($env:ANIMATIONFARM_OPTIONS) { $more += $env:ANIMATIONFARM_OPTIONS -split ' ' }
+  if ($destination) { $more += '--upgraded' }
   & $node $setup @more
 }
 
-Install-CreativeFarmPedia
+Install-AnimationFarm

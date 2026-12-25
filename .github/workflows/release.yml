@@ -35,14 +35,14 @@ jobs:
       - run: npm run build:pages
       - name: Record the ZIP checksum
         working-directory: pages
-        run: sha256sum AnimationReelFarm-local.zip AnimationReelFarm-local.tar.gz > SHA256SUMS
+        run: sha256sum AnimationFarm-local.zip AnimationFarm-local.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: desktop
           if-no-files-found: error
           path: |
-            pages/AnimationReelFarm-local.zip
-            pages/AnimationReelFarm-local.tar.gz
+            pages/AnimationFarm-local.zip
+            pages/AnimationFarm-local.tar.gz
             pages/SHA256SUMS
 
   check:
@@ -62,13 +62,13 @@ jobs:
         with:
           name: desktop
       - if: runner.os == 'Windows'
-        run: Expand-Archive -LiteralPath AnimationReelFarm-local.zip -DestinationPath "Desktop check"
+        run: Expand-Archive -LiteralPath AnimationFarm-local.zip -DestinationPath "Desktop check"
       - if: runner.os == 'macOS'
-        run: ditto -x -k AnimationReelFarm-local.zip "Desktop check"
+        run: ditto -x -k AnimationFarm-local.zip "Desktop check"
       - if: runner.os == 'Linux'
-        run: unzip -q AnimationReelFarm-local.zip -d "Desktop check"
+        run: unzip -q AnimationFarm-local.zip -d "Desktop check"
       - name: Check the extracted app
-        run: node scripts/check-desktop.mjs "Desktop check/AnimationReelFarm"
+        run: node scripts/check-desktop.mjs "Desktop check/AnimationFarm"
       - name: Check the one command that sets it up
         run: node scripts/check-setup.mjs .
 
@@ -88,12 +88,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
-          gh release create "$VERSION" AnimationReelFarm-local.zip AnimationReelFarm-local.tar.gz SHA256SUMS \
+          gh release create "$VERSION" AnimationFarm-local.zip AnimationFarm-local.tar.gz SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "AnimationReelFarm $VERSION" --notes-file - <<'NOTES'
-          Download `AnimationReelFarm-local.zip` for Windows, macOS or Linux. It includes the prebuilt app and its source code.
+            --title "AnimationFarm $VERSION" --notes-file - <<'NOTES'
+          Download `AnimationFarm-local.zip` for Windows, macOS or Linux. It includes the prebuilt app and its source code.
 
-          Install Node.js 22.12 or newer, extract the whole ZIP and open the `AnimationReelFarm` folder.
+          Install Node.js 22.12 or newer, extract the whole ZIP and open the `AnimationFarm` folder.
 
           - On Windows, double-click `Start Windows.cmd`.
           - On macOS, double-click `Start Mac.command`.

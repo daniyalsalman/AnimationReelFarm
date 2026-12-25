@@ -1,6 +1,6 @@
-# Try AnimationReelFarm on a real device
+# Try AnimationFarm on a real device
 
-Use v0.4.1 or newer for these checks. Try the web build in Safari on an iPhone and a Mac, then Chrome on Android. Repeat on a computer with the desktop build from the same source. Record the device, browser version, build and any step that fails.
+Use v0.4.2 or newer for these checks. Try the web build in Safari on an iPhone and a Mac, then Chrome on Android. Repeat on a computer with the desktop build from the same source. Record the device, browser version, build and any step that fails.
 
 Open a new tab. Rotate the phone or resize the window. Nothing should scroll sideways.
 

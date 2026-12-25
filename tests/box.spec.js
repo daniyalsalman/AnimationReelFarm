@@ -36,7 +36,7 @@ test('screen 1 uses the exact words', async ({ page }) => {
   ]);
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
     'href',
-    'https://github.com/imagine-art/AnimationReelFarm',
+    'https://github.com/imagine-art/AnimationFarm',
   );
 });
 
@@ -55,7 +55,7 @@ test('screen 3 uses the exact words', async ({ page }) => {
     'Chalkboard',
     'Pixel art',
   ]);
-  await expect(page.getByLabel('Show "Made free with AnimationReelFarm" at the end')).toBeChecked();
+  await expect(page.getByLabel('Show "Made free with AnimationFarm" at the end')).toBeChecked();
   await expect(page.locator('.right h2')).toHaveText('Want to change a picture?');
   await expect(page.locator('.right > p')).toHaveText("Click a line to jump to it. Swap any picture you don't like.");
   await expect(button(page, 'Make your own')).toBeHidden();

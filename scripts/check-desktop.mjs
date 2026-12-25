@@ -5,12 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 
-assert(process.argv[2], 'Pass the extracted AnimationReelFarm folder');
+assert(process.argv[2], 'Pass the extracted AnimationFarm folder');
 const app = path.resolve(process.argv[2]);
 const read = (file) => fs.readFileSync(path.join(app, file));
 const pkg = JSON.parse(read('source/package.json'));
 const release = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url)));
-assert.equal(pkg.name, 'animationreelfarm');
+assert.equal(pkg.name, 'animationfarm');
 assert.equal(pkg.version, release.version);
 assert.equal(JSON.parse(read('source/package-lock.json')).version, pkg.version);
 for (const file of fs.readdirSync(path.join(app, 'local')))
@@ -90,7 +90,7 @@ try {
   await check('headtts/modules/worker-tts.mjs');
   await check('headtts/dictionaries/en-us.txt');
   for (const sample of ['af_bella', 'am_fenrir', 'bf_emma']) await check(`voices/${sample}.mp3`);
-  console.log(`${name} served AnimationReelFarm v${pkg.version} at ${base}`);
+  console.log(`${name} served AnimationFarm v${pkg.version} at ${base}`);
 } finally {
   if (server.pid && server.exitCode === null && server.signalCode === null) {
     // The Unix launchers exec Node. Windows keeps cmd.exe as its parent.

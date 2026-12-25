@@ -432,7 +432,7 @@ export function drawOver(ctx, board, picture, t, { captions = true } = {}) {
 // Captions at the bottom need that place, so then it goes to the top.
 export function drawEndLine(ctx, S, captions) {
   const st = STYLES[S];
-  const text = 'Made free with AnimationReelFarm';
+  const text = 'Made free with AnimationFarm';
   const font = (size) => fontOf(st, size);
   const low = S === 'chalk' ? 1590 : 1500; // the floor of the chalkboard would run through it higher up
   const y = captions?.position === 'bottom' ? 380 : low;

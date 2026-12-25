@@ -22,16 +22,16 @@ const withVoice = (page) =>
 
 // The published site points to the tested release. A local preview carries its own ZIP.
 function withLinks(page) {
-  const repo = process.env.GITHUB_REPOSITORY || 'imagine-art/AnimationReelFarm';
+  const repo = process.env.GITHUB_REPOSITORY || 'imagine-art/AnimationFarm';
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('Expected a GitHub owner and repository name');
   const url = `https://github.com/${repo}`;
   const [owner, name] = repo.split('/');
   const home = `${owner.toLowerCase()}.github.io`;
   const site = `https://${home}${name.toLowerCase() === home ? '' : '/' + name}`;
   return page
-    .replaceAll('https://github.com/imagine-art/AnimationReelFarm', url)
-    .replace('https://imagine-art.github.io/AnimationReelFarm/social.png', `${site}/social.png`)
-    .replace('./AnimationReelFarm-local.zip', `${url}/releases/latest/download/AnimationReelFarm-local.zip`);
+    .replaceAll('https://github.com/imagine-art/AnimationFarm', url)
+    .replaceAll('https://imagine-art.github.io/AnimationFarm/social.png', `${site}/social.png`)
+    .replace('./AnimationFarm-local.zip', `${url}/releases/latest/download/AnimationFarm-local.zip`);
 }
 
 // One template, two distributions. The desktop app also has the voices of other programs on the computer.

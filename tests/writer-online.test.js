@@ -140,7 +140,7 @@ function pretendTab(t) {
   );
   return kept;
 }
-const BACK = 'https://imagine-art.github.io/AnimationReelFarm/';
+const BACK = 'https://imagine-art.github.io/AnimationFarm/';
 
 test('connecting follows PKCE with S256, and the secret half never leaves in the address', async (t) => {
   const kept = pretendTab(t);

@@ -14,17 +14,28 @@ test('GitHub Pages links to the release in the publishing repository and carries
     stdio: 'pipe',
   });
   const html = fs.readFileSync(path.join(out, 'editor.html'), 'utf8');
-  assert.match(
-    html,
-    /href="https:\/\/github.com\/Example\/film\/releases\/latest\/download\/AnimationReelFarm-local.zip"/,
-  );
-  assert.ok(html.includes('https://example.github.io/film/social.png'));
+  assert.match(html, /href="https:\/\/github.com\/Example\/film\/releases\/latest\/download\/AnimationFarm-local.zip"/);
+  const image = fs.readFileSync(path.join(out, 'social.png'));
+  assert.equal(image.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(image.readUInt32BE(16), 1280);
+  assert.equal(image.readUInt32BE(20), 640);
+  assert.ok(image.length < 1_000_000);
+  for (const name of ['index', 'browse', 'category', 'creator', 'editor']) {
+    const page = fs.readFileSync(path.join(out, `${name}.html`), 'utf8').replace(/\s+/g, ' ');
+    assert.match(page, /<title>[^<]*AnimationFarm<\/title>/, name);
+    assert.match(page, /property="og:title" content="AnimationFarm/, name);
+    for (const key of ['og:image', 'twitter:image']) {
+      assert.ok(page.includes(`"${key}" content="https://example.github.io/film/social.png"`), name);
+      assert.ok(page.includes(`"${key}:alt" content="AnimationFarm`), name);
+    }
+    assert.doesNotMatch(page, /imagine-art\.github\.io\/AnimationFarm\/social\.png/, name);
+  }
   // Everybody can connect their own accounts on the site. Only the programs on a computer are for the desktop app.
   const [services] = /connect-src[^;"]+/.exec(html);
   for (const service of ['openrouter.ai', 'api.deepseek.com', 'api.imagine.art', 'huggingface.co'])
     assert.ok(services.includes(` https://${service}`), service);
   assert.doesNotMatch(services, /http:/);
-  assert.equal(fs.existsSync(path.join(out, 'AnimationReelFarm-local.zip')), false);
+  assert.equal(fs.existsSync(path.join(out, 'AnimationFarm-local.zip')), false);
   for (const item of ['headtts/modules/worker-tts.mjs', 'headtts/dictionaries/en-us.txt', 'cores-worker.js'])
     assert.ok(fs.statSync(path.join(out, item)).size, item);
   // The directory is on the site too, and its pages connect to nothing but the site.

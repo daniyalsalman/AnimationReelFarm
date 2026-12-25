@@ -31,7 +31,7 @@ test('every browser: scrubbing pauses the reel and the cover matches the chosen 
   const downloading = page.waitForEvent('download');
   await page.locator('#cover').click();
   const cover = await downloading;
-  expect(cover.suggestedFilename()).toBe('animationreelfarm-coffee-wakes-you-up.png');
+  expect(cover.suggestedFilename()).toBe('animationfarm-coffee-wakes-you-up.png');
   const data = fs.readFileSync(await cover.path());
   expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1080, 1920]);
   expect(data.equals(Buffer.from(clean, 'base64'))).toBe(true);

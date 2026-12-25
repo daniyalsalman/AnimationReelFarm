@@ -1,6 +1,6 @@
-AnimationReelFarm: third-party notices
+AnimationFarm: third-party notices
 
-AnimationReelFarm is licensed under Apache-2.0 (see LICENSE). It includes the work of the people below.
+AnimationFarm is licensed under Apache-2.0 (see LICENSE). It includes the work of the people below.
 Reels made with it need no credit.
 
 

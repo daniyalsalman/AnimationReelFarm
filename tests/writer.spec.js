@@ -286,11 +286,11 @@ const leftovers = (page) =>
     ),
   );
 
-for (const folder of ['/editor.html', '/AnimationReelFarm/editor.html'])
+for (const folder of ['/editor.html', '/AnimationFarm/editor.html'])
   test(`OpenRouter connects and the video goes on by itself, at ${folder}`, async ({ page, baseURL }) => {
     if (folder !== '/editor.html')
-      await page.route('**/AnimationReelFarm/**', (route) =>
-        route.continue({ url: route.request().url().replace('/AnimationReelFarm/', '/') }),
+      await page.route('**/AnimationFarm/**', (route) =>
+        route.continue({ url: route.request().url().replace('/AnimationFarm/', '/') }),
       );
     const kept = watch(page);
     const seen = await pretendOpenRouter(page);

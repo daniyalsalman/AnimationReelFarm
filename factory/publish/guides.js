@@ -67,7 +67,7 @@ ${bullets(story.avoid)}
 
 ## Make the video
 
-- **Pictures:** ${recipe.pictures.map((kind) => PICTURES[kind]).join(', then ')}${recipe.renderer?.fit ? `. AnimationReelFarm has this look built in as \`${recipe.renderer.id}\`` : ''}.
+- **Pictures:** ${recipe.pictures.map((kind) => PICTURES[kind]).join(', then ')}${recipe.renderer?.fit ? `. AnimationFarm has this look built in as \`${recipe.renderer.id}\`` : ''}.
 - **Voice:** ${VOICES[recipe.voice]}.
 - **Captions:** ${recipe.captions ? 'on' : 'off'}.
 - **Music:** ${recipe.music ? 'on, quieter than the voice' : 'off'}.

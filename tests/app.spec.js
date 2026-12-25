@@ -149,7 +149,7 @@ test('Save video downloads a real MP4', async ({ page }) => {
   await page.getByRole('button', { name: 'Create video' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save video' }).click();
-  expect((await download).suggestedFilename()).toBe('animationreelfarm-coffee-has-a-fake.mp4');
+  expect((await download).suggestedFilename()).toBe('animationfarm-coffee-has-a-fake.mp4');
   const file = await (await download).path();
   const bytes = fs.readFileSync(file);
   expect(bytes.subarray(4, 8).toString()).toBe('ftyp');

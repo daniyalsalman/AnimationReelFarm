@@ -34,7 +34,7 @@ test('without H.264 it saves a WebM file and says so', async ({ page }) => {
   await without(page, 'avc');
   await make(page);
   const { name, bytes } = await save(page);
-  expect(name).toBe('animationreelfarm-coffee-has-a-fake.webm');
+  expect(name).toBe('animationfarm-coffee-has-a-fake.webm');
   expect(bytes.subarray(0, 4).toString('hex')).toBe('1a45dfa3');
   await expect(say(page)).toHaveText('Saved to your downloads as a WebM file.');
   const seen = await page.evaluate(async (data) => {
@@ -98,7 +98,7 @@ test('when saving fails partway, the page says so, and the next try works', asyn
   await expect(button(page, 'Save video')).toBeFocused();
   for (const part of ['#swap', '#scenes', '#extras']) await expect(page.locator(part)).not.toHaveAttribute('inert');
   const { name } = await save(page);
-  expect(name).toBe('animationreelfarm-coffee-has-a-fake.mp4');
+  expect(name).toBe('animationfarm-coffee-has-a-fake.mp4');
   await expect(say(page)).toHaveText('Saved to your downloads.');
 });
 
@@ -170,7 +170,7 @@ test.describe('on a phone', () => {
     const { bytes } = await save(page);
     await button(page, 'Share').click();
     expect(await page.evaluate(() => window.shared)).toEqual({
-      name: 'animationreelfarm-coffee-has-a-fake.mp4',
+      name: 'animationfarm-coffee-has-a-fake.mp4',
       type: 'video/mp4',
       size: bytes.length,
     });

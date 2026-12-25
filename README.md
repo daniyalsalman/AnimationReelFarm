@@ -1,24 +1,26 @@
-<p align="center"><img src="public/mark.svg" width="64" height="64" alt="CreativeFarmPedia logo"></p>
+<p align="center"><img src="public/mark.svg" width="64" height="64" alt="AnimationFarm logo"></p>
 
-<h1 align="center">CreativeFarmPedia</h1>
+<h1 align="center">AnimationFarm</h1>
 
-<p align="center">Copy any creator’s style. Type your idea, get the video.</p>
+<p align="center">Turn scripts into animated videos with narration, captions and music.</p>
 
 <p align="center">
-  <a href="https://github.com/imagine-art/AnimationReelFarm/releases/latest/download/AnimationReelFarm-local.zip"><strong>Download for Windows, macOS or Linux</strong></a> · <a href="#run-it-on-your-computer">Setup</a> · <a href="https://github.com/imagine-art/AnimationReelFarm/releases/latest">Release notes</a>
+  <a href="https://imagine-art.github.io/AnimationFarm/"><strong>Open AnimationFarm</strong></a> · <a href="https://github.com/imagine-art/AnimationFarm/releases/latest/download/AnimationFarm-local.zip">Download for Windows, macOS or Linux</a> · <a href="#run-it-on-your-computer">Setup</a> · <a href="https://github.com/imagine-art/AnimationFarm/releases/latest">Release notes</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/imagine-art/AnimationReelFarm/releases/tag/v0.4.1"><img src="https://img.shields.io/badge/release-v0.4.1-7046db" alt="Release v0.4.1"></a>
-  <a href="https://github.com/imagine-art/AnimationReelFarm/actions/workflows/test.yml"><img src="https://github.com/imagine-art/AnimationReelFarm/actions/workflows/test.yml/badge.svg?branch=main" alt="CI tests on main"></a>
-  <a href="https://github.com/imagine-art/AnimationReelFarm/actions/workflows/release.yml"><img src="https://github.com/imagine-art/AnimationReelFarm/actions/workflows/release.yml/badge.svg?branch=main" alt="Windows, macOS and Linux release checks"></a>
+  <a href="https://github.com/imagine-art/AnimationFarm/releases/tag/v0.4.2"><img src="https://img.shields.io/badge/release-v0.4.2-7046db" alt="Release v0.4.2"></a>
+  <a href="https://github.com/imagine-art/AnimationFarm/actions/workflows/test.yml"><img src="https://github.com/imagine-art/AnimationFarm/actions/workflows/test.yml/badge.svg?branch=main" alt="CI tests on main"></a>
+  <a href="https://github.com/imagine-art/AnimationFarm/actions/workflows/release.yml"><img src="https://github.com/imagine-art/AnimationFarm/actions/workflows/release.yml/badge.svg?branch=main" alt="Windows, macOS and Linux release checks"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22.12%2B-377a41" alt="Node.js 22.12 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-2765ae" alt="Apache 2.0 license"></a>
 </p>
 
-**CreativeFarmPedia** is a free directory of creators, sorted by how their videos are made. Open a creator, see their real profile and videos, and press **Create a video like this**. Type an idea and you get a finished vertical video with a script, a voice, pictures, captions and music. Every category and creator also has its own `SKILL.md`, `LOOK.md` and `DESIGN.md`, its colours, and one ZIP with all of it.
+**AnimationFarm** is a free, open-source video maker that runs in your browser. Start with a script or browse the creator directory for a style you like. Open a profile, watch an example and select **Create a video like this**. Enter your idea to make a vertical video you can edit and export.
 
-This repository holds everything: the website, the desktop app (AnimationReelFarm), the directory and the code that builds it. [How it fits together](docs/architecture.md).
+Every category and creator comes with a ZIP containing `SKILL.md`, `LOOK.md`, `DESIGN.md` and a colour palette.
+
+[Watch the 17-second demo](docs/demo.gif) · [See seven example videos](docs/reels/) · [How it fits together](docs/architecture.md)
 
 ## Run it on your computer
 
@@ -27,35 +29,37 @@ One command sets everything up. It needs no password and no other program.
 **Mac or Linux:** open a terminal, paste this and press Enter.
 
 ```sh
-curl -fsSL https://imagine-art.github.io/AnimationReelFarm/install.sh | sh
+curl -fsSL https://imagine-art.github.io/AnimationFarm/install.sh | sh
 ```
 
 **Windows:** open PowerShell, paste this and press Enter.
 
 ```powershell
-irm https://imagine-art.github.io/AnimationReelFarm/install.ps1 | iex
+irm https://imagine-art.github.io/AnimationFarm/install.ps1 | iex
 ```
 
 It installs the app, starts it and opens it in your browser. It puts a shortcut on your desktop, and pins it to the Dock on a Mac and to the dash on Ubuntu. Windows lets only you pin an app: right-click the shortcut and choose **Pin to taskbar**. Then it downloads the free writer, 3.4 GB, so that an idea is enough on your computer alone.
 
-Everything is in one folder, and the app runs in the background without a window. Run the same command again to update it. To take it all away, run this on Mac or Linux:
+Run the same command again to update. If you used the default installer for v0.4.0 or v0.4.1, the upgrade moves the app into the AnimationFarm folder and keeps your downloaded writer.
+
+To uninstall on macOS or Linux, run the following command.
 
 ```sh
-curl -fsSL https://imagine-art.github.io/AnimationReelFarm/install.sh | sh -s -- --remove
+curl -fsSL https://imagine-art.github.io/AnimationFarm/install.sh | sh -s -- --remove
 ```
 
-On Windows, open `%LOCALAPPDATA%\CreativeFarmPedia\remove.cmd`.
+On Windows, open `%LOCALAPPDATA%\AnimationFarm\remove.cmd`.
 
 ### Without a command
 
-Install [Node.js](https://nodejs.org/) 22.12 or newer, [download the ZIP](https://github.com/imagine-art/AnimationReelFarm/releases/latest/download/AnimationReelFarm-local.zip), extract the whole folder and open `Start Windows.cmd`, `Start Mac.command` or, in a terminal, `sh "Start Linux.sh"`. Keep the terminal open while you use the app.
+Install [Node.js](https://nodejs.org/) 22.12 or newer, [download the ZIP](https://github.com/imagine-art/AnimationFarm/releases/latest/download/AnimationFarm-local.zip), extract the whole folder and open `Start Windows.cmd`, `Start Mac.command` or, in a terminal, `sh "Start Linux.sh"`. Keep the terminal open while you use the app.
 
-The ZIP includes the source code in `source/`. The [release checks](https://github.com/imagine-art/AnimationReelFarm/actions/workflows/release.yml) run the ZIP and the command on Windows, macOS and Linux.
+The ZIP includes the source code in `source/`. The [release checks](https://github.com/imagine-art/AnimationFarm/actions/workflows/release.yml) run the ZIP and the command on Windows, macOS and Linux.
 
 <details>
 <summary>Check the download</summary>
 
-Save [SHA256SUMS](https://github.com/imagine-art/AnimationReelFarm/releases/latest/download/SHA256SUMS) beside the ZIP from the same release. Run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. In Windows PowerShell, run `Get-FileHash .\AnimationReelFarm-local.zip -Algorithm SHA256` and compare the hash with the one in `SHA256SUMS`.
+Save [SHA256SUMS](https://github.com/imagine-art/AnimationFarm/releases/latest/download/SHA256SUMS) beside the ZIP from the same release. Run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. In Windows PowerShell, run `Get-FileHash .\AnimationFarm-local.zip -Algorithm SHA256` and compare the hash with the one in `SHA256SUMS`.
 
 </details>
 

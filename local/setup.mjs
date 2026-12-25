@@ -25,7 +25,7 @@ async function remove() {
   await removeShortcuts({ home });
   for (const name of MINE) fs.rmSync(path.join(home, name), { recursive: true, force: true });
   if (fs.existsSync(home) && !fs.readdirSync(home).length) fs.rmdirSync(home);
-  say('CreativeFarmPedia is gone from this computer.');
+  say('AnimationFarm is gone from this computer.');
 }
 
 async function getWriter(url) {
@@ -54,6 +54,7 @@ async function setUp() {
   if (!has('--no-pin')) {
     try {
       const { pinned } = await addShortcuts({ home, node: process.execPath, app });
+      if (has('--upgraded')) await removeShortcuts({ home, previous: true });
       say('There is a shortcut on your desktop.');
       if (pinned) say('It is pinned to the bar at the bottom.');
       else if (process.platform === 'win32')
