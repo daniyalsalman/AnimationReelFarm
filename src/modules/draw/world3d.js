@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadModel } from './model-source.js';
+import { cameraAt, depthAt, staging } from './camera.js';
 import { heroOf } from './cast.js';
 import { clayTime } from './materials.js';
 import { clamp, easeOut } from './maths.js';
@@ -111,9 +112,9 @@ export function draw3d(ctx, board, index, kind, t, shapes, width) {
   const s = stage;
   const sc = board.scenes[index];
   const local = Math.max(0, t - sc.start);
-  const k = local / sc.dur;
   // Clay holds each pose for a few frames, so the last picture can be used again.
-  const key = JSON.stringify([kind, board.title, index, t, width, sc]);
+  const previous = index ? placeOf(board.scenes[index - 1]) : null;
+  const key = JSON.stringify([kind, board.title, index, t, width, sc, previous]);
   if (key === s.last) return ctx.drawImage(s.canvas, 0, 0, W, H);
   s.last = key;
   if (s.size !== width) {
@@ -136,13 +137,12 @@ export function draw3d(ctx, board, index, kind, t, shapes, width) {
 
   const shot = shotOf(sc);
   const spots = spotsOf(sc);
-  person(board, index, kind, t, shot, spots);
+  const to = placeOf(sc);
+  const blocking = staging(previous ?? to, to, sc.dur);
+  person(board, index, kind, t, shot, spots, blocking);
 
-  // the camera: a slow move, a different one for each scene
-  const move = index % 4;
-  const swing = [(k - 0.5) * 0.3, 0.16 - k * 0.12, -0.16 + k * 0.12, (0.5 - k) * 0.3][move];
-  const far = [9.6 - k * 0.8, 9.9 - k * 1.3, 8.9 + k * 0.7, 9.3][move] * shot.far;
-  s.camera.position.set(Math.sin(swing) * far, 2.5 + (move === 1 ? k * 0.4 : 0), Math.cos(swing) * far);
+  const { x, y, z, far } = cameraAt(sc, index, local, shot, blocking);
+  s.camera.position.set(x, y, z);
   s.camera.lookAt(0, shot.look, 0);
   const seen = Math.tan(THREE.MathUtils.degToRad(s.camera.fov / 2)) * s.camera.aspect;
 
@@ -168,23 +168,21 @@ export function draw3d(ctx, board, index, kind, t, shapes, width) {
 }
 
 // The character walks over from where it stood in the scene before, and then takes its pose.
-const CROSSING = 0.7;
-function person(board, index, kind, t, shot, spots) {
+function person(board, index, kind, t, shot, spots, { from, to, travel }) {
   const sc = board.scenes[index];
   const local = Math.max(0, t - sc.start);
   const name = heroOf(kind, board.title);
   for (const [other, h] of Object.entries(stage.heroes)) h.holder.visible = other === name;
   const hero = stage.heroes[name];
   const { pose, emotion } = sc.actors[0] ?? {};
-  const to = placeOf(sc);
-  const from = index ? placeOf(board.scenes[index - 1]) : to;
-  const crossing = Math.abs(to - from) > 0.2 && local < CROSSING;
-  const time = local - (Math.abs(to - from) > 0.2 ? CROSSING : 0);
+  const crossing = local < travel;
+  const time = local - travel;
   const side = spots[0]?.side ?? 0;
   // The pose "walk" comes towards us for as long as the scene lasts, up to four seconds.
-  const forwards = pose === 'walk' ? -1 + clamp(time / clamp(sc.dur - CROSSING, 0.1, 4)) * 1.35 : 0.35;
+  const forwards = depthAt(pose, local, sc.dur);
   const walking = crossing || (pose === 'walk' && forwards < 0.35);
-  hero.holder.position.set(from + (to - from) * easeOut(local / CROSSING), 0, crossing ? 0.35 : forwards);
+  const x = crossing ? from + (to - from) * easeOut(local / travel) : to;
+  hero.holder.position.set(x, 0, forwards);
   hero.holder.rotation.y = crossing ? Math.sign(to - from) * 1.1 : -to * 0.35 + side * 0.3;
   hero.holder.scale.setScalar(shot.hero);
   play(hero, {
