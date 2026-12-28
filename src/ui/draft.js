@@ -71,6 +71,7 @@ export async function startDraft({ box, music, voice, captions, resume }) {
   let dirty = false;
   let hadScript = Boolean(box.script);
   let completed = false;
+  let ignoreFirstDoneChange = false;
   async function save() {
     clearTimeout(timer);
     if (!dirty) return;
@@ -136,6 +137,10 @@ export async function startDraft({ box, music, voice, captions, resume }) {
   let look = box.look;
   let source = box.from?.id;
   function changed(event) {
+    if (completed && document.body.dataset.state === 'done') {
+      if (ignoreFirstDoneChange) ignoreFirstDoneChange = false;
+      else completed = false;
+    }
     if (guest()) return;
     revision++;
     if (event?.type === 'stylechosen') {
@@ -154,6 +159,7 @@ export async function startDraft({ box, music, voice, captions, resume }) {
     const done = document.body.dataset.state === 'done';
     if (done === completed) return;
     completed = done;
+    ignoreFirstDoneChange = done;
     if (!guest() && box.script) {
       dirty = true;
       save();
