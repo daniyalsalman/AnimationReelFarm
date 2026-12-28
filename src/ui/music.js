@@ -86,7 +86,7 @@ export function startMusic({ look }) {
     opened = reel.openOwnMusic(file).then(
       (audio) => {
         if (mine !== turn) return false;
-        track = { audio, name: short(file.name) };
+        track = { audio, name: short(file.name), file };
         use(OWN);
         return true;
       },
@@ -113,6 +113,12 @@ export function startMusic({ look }) {
   return {
     stop,
     restore,
+    restoreFile: async (file) => {
+      if (!file) return false;
+      open(file);
+      return await opened;
+    },
+    draftFile: () => (used === OWN ? track?.file : undefined),
     get mood() {
       return used;
     },
