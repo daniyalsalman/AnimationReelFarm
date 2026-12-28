@@ -47,7 +47,13 @@ export async function startDraft({ box, music, voice, captions, resume }) {
     box.setScript(work.script, work.recording);
     if (work.asIs) box.asIs = true;
     if (work.look) box.pick(work.look, work.from);
-    const musicRestored = Boolean(media.music instanceof Blob && (await music.restoreFile(media.music)));
+    const musicFile =
+      media.music instanceof Blob
+        ? media.music
+        : media.music instanceof ArrayBuffer
+          ? new Blob([media.music], { type: media.musicType })
+          : undefined;
+    const musicRestored = Boolean(musicFile && (await music.restoreFile(musicFile, media.musicName)));
     music.restore(work.mood);
     if (work.captions !== undefined) captions.restore(work.captions);
     $('#endline').checked = work.endLine;
@@ -111,6 +117,8 @@ export async function startDraft({ box, music, voice, captions, resume }) {
           }),
           voice: voice.draftFile(),
           music: music.draftFile(),
+          musicName: music.draftName(),
+          musicType: music.draftType(),
         };
     if (mine !== revision) return;
     const unchanged =
@@ -122,7 +130,9 @@ export async function startDraft({ box, music, voice, captions, resume }) {
         (picture, index) => picture.name === media.pictures[index].name && picture.file === media.pictures[index].file,
       ) &&
       savedMedia.voice === media.voice &&
-      savedMedia.music === media.music;
+      savedMedia.music === media.music &&
+      savedMedia.musicName === media.musicName &&
+      savedMedia.musicType === media.musicType;
     const saved = await reel.keepDraft(work, completed ? null : unchanged ? undefined : media);
     if (mine !== revision) return;
     if (saved) savedMedia = media;

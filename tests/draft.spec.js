@@ -39,7 +39,9 @@ const storedMedia = (page) =>
               pictureUses: media?.pictureUses,
               pictures: media?.pictures?.map(({ name, file }) => ({ name, ...details(file) })),
               voice: details(media?.voice),
-              music: details(media?.music),
+              music: { size: media?.music?.byteLength },
+              musicName: media?.musicName,
+              musicType: media?.musicType,
             });
           };
           read.onerror = () => reject(read.error);
@@ -197,7 +199,9 @@ test('the draft restores uploaded pictures, narration and music without storing 
   expect(kept.pictures).toHaveLength(1);
   expect(kept.pictures[0].type).toBe('image/svg+xml');
   expect(kept.voice.type).toMatch(/^audio\//);
-  expect(kept.music.type).toMatch(/^audio\//);
+  expect(kept.music.size).toBeGreaterThan(0);
+  expect(kept.musicName).toBe('spoken.wav');
+  expect(kept.musicType).toMatch(/^audio\//);
   await page.close();
   const again = await openEditor(context);
   await expect(again.locator('#draft-note')).toBeHidden();

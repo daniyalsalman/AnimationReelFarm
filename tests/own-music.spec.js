@@ -30,15 +30,42 @@ function wav(name, seconds, { size = 0.5, rate = 8000 } = {}) {
 }
 const SONG = wav('my song.wav', 2);
 
-async function open(page) {
+async function open(page, { audioFallback = false } = {}) {
   // Keeps the last sound that went to the speakers.
-  await page.addInitScript(() => {
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (...args) {
+  await page.addInitScript((audioFallback) => {
+    if (audioFallback && !window.OfflineAudioContext) {
+      class TestAudioBuffer {
+        constructor({ length, sampleRate, numberOfChannels }) {
+          this.sampleRate = sampleRate;
+          this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+        }
+        getChannelData(channel) {
+          return this.channels[channel];
+        }
+        copyToChannel(samples, channel) {
+          this.channels[channel].set(samples);
+        }
+      }
+      window.AudioBuffer = TestAudioBuffer;
+      window.OfflineAudioContext = class {
+        async decodeAudioData() {
+          const samples = Float32Array.from({ length: 16000 }, (_, i) => Math.sin((2 * Math.PI * 440 * i) / 8000));
+          return { duration: 2, numberOfChannels: 1, getChannelData: () => samples };
+        }
+      };
+      window.AudioContext ??= class {};
+      window.AudioBufferSourceNode ??= class {
+        start() {}
+      };
+    }
+    const source = window.AudioBufferSourceNode;
+    if (!source) return;
+    const start = source.prototype.start;
+    source.prototype.start = function (...args) {
       if (this.context instanceof AudioContext) window.played = this.buffer;
-      return start.apply(this, args);
+      return start?.apply(this, args);
     };
-  });
+  }, audioFallback);
   await page.goto(board('Paper')); // Firefox can start without WebGL on the test runner.
   await page.waitForFunction(() => window.ready);
   await useVoice(page, '');
@@ -256,7 +283,7 @@ plain.describe('mix', () => {
 
 test('every browser: an uploaded track is restored after reloading the editor', async ({ page }) => {
   const errors = watch(page);
-  await open(page);
+  await open(page, { audioFallback: true });
   await page.locator('#musicfile').setInputFiles(SONG);
   await expect(menu(page)).toHaveValue('own');
   await page.waitForFunction(async () => {
@@ -268,11 +295,14 @@ test('every browser: an uploaded track is restored after reloading the editor', 
       });
       const saved = await new Promise((resolve) => {
         const request = db.transaction('drafts').objectStore('drafts').get('active');
-        request.onsuccess = () => resolve(request.result?.media?.music instanceof Blob);
+        request.onsuccess = () =>
+          resolve(
+            request.result?.media?.music instanceof ArrayBuffer && request.result?.media?.musicName === 'my song.wav',
+          );
         request.onerror = () => resolve(false);
       });
       db.close();
-      return saved;
+      return saved && sessionStorage.getItem('pedia.draft') === null;
     } catch {
       return false;
     }
