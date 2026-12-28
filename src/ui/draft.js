@@ -150,7 +150,8 @@ export async function startDraft({ box, music, voice, captions, resume }) {
     }
     dirty = true;
     clearTimeout(timer);
-    if (box.script) timer = setTimeout(save, 500);
+    if (box.script && ['musicchanged', 'voiceopened'].includes(event?.type)) save();
+    else if (box.script) timer = setTimeout(save, 500);
     else save();
   }
   for (const type of ['draftchange', 'stylechosen', 'musicchanged', 'voiceopened'])

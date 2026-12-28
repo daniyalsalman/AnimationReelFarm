@@ -259,7 +259,24 @@ test('every browser: an uploaded track is restored after reloading the editor', 
   await open(page);
   await page.locator('#musicfile').setInputFiles(SONG);
   await expect(menu(page)).toHaveValue('own');
-  await page.waitForTimeout(700); // Let the draft's debounced IndexedDB write finish.
+  await page.waitForFunction(async () => {
+    try {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('animationfarm-drafts');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const saved = await new Promise((resolve) => {
+        const request = db.transaction('drafts').objectStore('drafts').get('active');
+        request.onsuccess = () => resolve(request.result?.media?.music instanceof Blob);
+        request.onerror = () => resolve(false);
+      });
+      db.close();
+      return saved;
+    } catch {
+      return false;
+    }
+  });
   await page.reload();
   await page.waitForFunction(() => window.ready);
   await expect(menu(page)).toHaveValue('own');
