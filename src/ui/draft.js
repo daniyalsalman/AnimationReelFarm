@@ -70,6 +70,7 @@ export async function startDraft({ box, music, voice, captions, resume }) {
   let savedMedia;
   let dirty = false;
   let hadScript = Boolean(box.script);
+  let completed = false;
   async function save() {
     clearTimeout(timer);
     if (!dirty) return;
@@ -86,30 +87,33 @@ export async function startDraft({ box, music, voice, captions, resume }) {
     const work = {
       script: box.script,
       look: box.look,
-      mood: music.mood,
-      voice: voice.picked,
+      mood: completed && music.mood === 'own' ? 'auto' : music.mood,
+      voice: completed && voice.picked === 'own' ? '' : voice.picked,
       from: box.from,
       asIs: box.asIs,
       captions: captions.picked,
       endLine: $('#endline').checked,
       recording: box.filming ? (box.clips?.map(({ audio }) => audio.duration) ?? box.recording) : undefined,
-      pictures: reel.hasUploads(board),
+      pictures: !completed && reel.hasUploads(board),
       swaps: reel.swapsOf(box.script, board),
       cuts: board.legacyScript === box.script ? undefined : 2,
     };
     const uses = uploadUses(board);
     const names = [...new Set(uses.map(([, , name]) => name))];
-    const media = {
-      pictureUses: uses,
-      pictures: names.flatMap((name) => {
-        const file = reel.ownPictureFile(name);
-        return file ? [{ name, file }] : [];
-      }),
-      voice: voice.draftFile(),
-      music: music.draftFile(),
-    };
+    const media = completed
+      ? null
+      : {
+          pictureUses: uses,
+          pictures: names.flatMap((name) => {
+            const file = reel.ownPictureFile(name);
+            return file ? [{ name, file }] : [];
+          }),
+          voice: voice.draftFile(),
+          music: music.draftFile(),
+        };
     if (mine !== revision) return;
     const unchanged =
+      !completed &&
       savedMedia &&
       JSON.stringify(savedMedia.pictureUses) === JSON.stringify(media.pictureUses) &&
       savedMedia.pictures.length === media.pictures.length &&
@@ -118,7 +122,7 @@ export async function startDraft({ box, music, voice, captions, resume }) {
       ) &&
       savedMedia.voice === media.voice &&
       savedMedia.music === media.music;
-    const saved = await reel.keepDraft(work, unchanged ? undefined : media);
+    const saved = await reel.keepDraft(work, completed ? null : unchanged ? undefined : media);
     if (mine !== revision) return;
     if (saved) savedMedia = media;
     if (saved) return;
@@ -146,6 +150,15 @@ export async function startDraft({ box, music, voice, captions, resume }) {
   }
   for (const type of ['draftchange', 'stylechosen', 'musicchanged', 'voiceopened'])
     document.addEventListener(type, changed);
+  document.addEventListener('reelscreen', () => {
+    const done = document.body.dataset.state === 'done';
+    if (done === completed) return;
+    completed = done;
+    if (!guest() && box.script) {
+      dirty = true;
+      save();
+    }
+  });
   $('#script').addEventListener('input', changed);
   document.addEventListener('visibilitychange', () => document.hidden && save());
   addEventListener('pagehide', save);

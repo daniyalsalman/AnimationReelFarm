@@ -254,14 +254,16 @@ plain.describe('mix', () => {
   );
 });
 
-test('every browser: reloading with an unavailable local track still opens the editor', async ({ page }) => {
+test('every browser: an uploaded track is restored after reloading the editor', async ({ page }) => {
   const errors = watch(page);
   await open(page);
   await page.locator('#musicfile').setInputFiles(SONG);
   await expect(menu(page)).toHaveValue('own');
+  await page.waitForTimeout(700); // Let the draft's debounced IndexedDB write finish.
   await page.reload();
   await page.waitForFunction(() => window.ready);
-  await expect(menu(page)).toHaveValue('auto');
+  await expect(menu(page)).toHaveValue('own');
+  await expect(note(page)).toContainText('my song.wav');
   expect(errors).toEqual([]);
 });
 
