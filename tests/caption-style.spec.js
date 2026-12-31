@@ -209,7 +209,7 @@ plain.describe('drawing', () => {
       }
       return out;
     });
-    expect(rows).toHaveLength(40);
+    expect(rows).toHaveLength(45);
     for (const { look, position, effect, words, credit } of rows) {
       const name = `${look}, ${effect} at the ${position}`;
       expect(words.left, name).toBeGreaterThanOrEqual(60);
