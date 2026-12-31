@@ -359,6 +359,7 @@ body[data-state='done'] .reelwrap {
   padding: 0 13px;
 }
 #pause {
+  position: relative;
   display: block;
   margin: 0 auto;
   padding: 0;
