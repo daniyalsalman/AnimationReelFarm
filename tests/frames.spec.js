@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { createServer } from 'vite';
 
 const FLAT = ['stickman', 'chalk', 'pixel', 'cartoon', 'paper'];
-const LOOKS = [...FLAT, 'toy', 'clay'];
+const LOOKS = [...FLAT, 'woodcut', 'toy', 'clay'];
 let server;
 test.describe.configure({ mode: 'default' });
 test.beforeAll(async () => {
