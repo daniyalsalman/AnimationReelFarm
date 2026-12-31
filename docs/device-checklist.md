@@ -41,4 +41,4 @@ On a Mac with Keyboard Navigation enabled, use Tab and Shift-Tab to reach the co
 
 Turn on Reduce Motion and VoiceOver or TalkBack. Reload. The previews should stay still and the box should open without moving. Check that the reader announces the current step and progress, names each control and lets you read the script, including on a shared link. Restore your settings afterward.
 
-- Choose Woodcut, preview concrete objects and speech in several settings, then switch looks and export. Confirm the ink hatching and photo sticker outlines stay in place after seeking.
+- Choose Woodcut and try “A dog runs home. The moon is up. A small bird sings in the garden.” Check the ink hatching and photo sticker outlines after seeking, then export the reel and open its shared link.
