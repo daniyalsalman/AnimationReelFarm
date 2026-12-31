@@ -24,8 +24,9 @@ export function startSafeArea(refresh) {
   for (const input of Object.values(inputs)) {
     input.addEventListener('input', changed);
     input.addEventListener('change', () => {
+      // The input event already updated the guide. Blurring the field to click Cover
+      // must not disable the button between pointer down and click.
       input.value = clamp(input.valueAsNumber);
-      changed();
     });
   }
   return {
