@@ -200,6 +200,7 @@ body[data-state='done'] #timeline {
     0 0 0 100vmax var(--backdrop);
 }
 #pause:has(#safe-guide:not([hidden])) {
+  position: relative;
   overflow: hidden;
 }
 #safe-guide[data-warning] {

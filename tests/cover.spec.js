@@ -80,6 +80,7 @@ test('every browser: caption safe-area guides warn and never appear in downloade
   const before = await pixels(page);
   await page.locator('#safe-toggle').check();
   await expect(page.locator('#safe-guide')).toBeVisible();
+  await expect(page.locator('#pause')).toHaveCSS('position', 'relative');
   await page.locator('#safe-top').fill('40');
   await expect(page.locator('#safe-warning')).toContainText('overlap');
   await expect(page.locator('#cover')).toBeEnabled();
@@ -94,4 +95,5 @@ test('every browser: caption safe-area guides warn and never appear in downloade
   await expect(page.locator('#safe-warning')).toContainText('No captions');
   await page.locator('#safe-toggle').uncheck();
   await expect(page.locator('#safe-guide')).toBeHidden();
+  await expect(page.locator('#pause')).toHaveCSS('position', 'static');
 });
